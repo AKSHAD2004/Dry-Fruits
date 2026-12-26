@@ -52,7 +52,7 @@ export function HeroCarousel({ lang, onOpenQuote }: HeroCarouselProps) {
         <ResilientImage
           src={IMAGES.heroVineyard}
           alt="Sunlit Maharashtra grape vineyards and baskets of green, golden, and black raisins"
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover animate-ken-burns"
           fallbackLabel="Maharashtra Vineyard Raisins"
           variant="dark"
         />
@@ -62,36 +62,48 @@ export function HeroCarousel({ lang, onOpenQuote }: HeroCarouselProps) {
         />
 
         <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 py-12 md:py-16">
-          <div className="max-w-2xl flex flex-col gap-6">
+          <div key={safeIndex} className="max-w-2xl flex flex-col gap-6">
             <span
               role="status"
-              className="self-start inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-xs font-semibold tracking-wide"
+              className="animate-fade-up self-start inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-xs font-semibold tracking-wide shadow-sm"
             >
               <BadgeCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{activeSlide.badge}</span>
             </span>
 
-            <h1 className="font-display text-[32px] leading-[38px] md:text-[52px] md:leading-[58px] font-bold tracking-[-0.015em] text-light-inverse-on-surface text-balance">
+            <h1
+              style={{ animationDelay: '70ms' }}
+              className="animate-fade-up font-display text-[32px] leading-[38px] md:text-[52px] md:leading-[58px] font-bold tracking-[-0.015em] text-light-inverse-on-surface text-balance"
+            >
               {activeSlide.title}
             </h1>
 
-            <p className="font-body text-base leading-[26px] text-light-inverse-on-surface/90 max-w-xl text-pretty">
+            <p
+              style={{ animationDelay: '140ms' }}
+              className="animate-fade-up font-body text-base leading-[26px] text-light-inverse-on-surface/90 max-w-xl text-pretty"
+            >
               {activeSlide.subtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1">
+            <div
+              style={{ animationDelay: '210ms' }}
+              className="animate-fade-up flex flex-wrap items-center gap-4 pt-1"
+            >
               <button
                 type="button"
                 onClick={() => onOpenQuote('General Wholesale Inquiry')}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-sm font-semibold transition-colors duration-150 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary-container cursor-pointer whitespace-nowrap"
+                className="group inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-sm font-semibold transition-all duration-200 hover:bg-accent hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary-container cursor-pointer whitespace-nowrap"
               >
                 <span>{t.requestBulkQuote}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </button>
 
               <a
                 href="#products"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-surface-container-lowest/95 text-light-primary font-label text-sm font-semibold transition-colors duration-150 hover:bg-light-surface-container-lowest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-surface-container-lowest whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-surface-container-lowest/95 text-light-primary font-label text-sm font-semibold transition-all duration-200 hover:bg-light-surface-container-lowest hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-surface-container-lowest whitespace-nowrap"
               >
                 <span>{t.exploreVarieties}</span>
               </a>

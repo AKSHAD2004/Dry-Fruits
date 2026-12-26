@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Star } from 'lucide-react';
 import { Language, REVIEWS, UI_COPY } from '../data/balajiData';
+import { Reveal } from './Reveal';
 
 interface ReviewsSectionProps {
   lang: Language;
@@ -24,7 +25,8 @@ export function ReviewsSection({ lang }: ReviewsSectionProps) {
       className="py-12 md:py-16 bg-light-surface-container-low"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <Reveal>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="flex flex-col gap-2">
             <span className="font-label text-xs font-semibold text-light-primary uppercase tracking-wider">
               {t.reviewsKicker}
@@ -55,12 +57,14 @@ export function ReviewsSection({ lang }: ReviewsSectionProps) {
             </button>
           </div>
         </div>
+        </Reveal>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          {visibleReviews.map((review) => (
+          {visibleReviews.map((review, idx) => (
             <article
-              key={review.id}
-              className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 shadow-sm flex flex-col justify-between gap-4 h-full"
+              key={`${page}-${review.id}`}
+              style={{ animationDelay: `${idx * 70}ms` }}
+              className="animate-fade-up bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 shadow-sm flex flex-col justify-between gap-4 h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
             >
               <div className="flex flex-col gap-3">
                 <header className="flex items-start justify-between gap-2">

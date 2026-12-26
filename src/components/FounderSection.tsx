@@ -1,6 +1,7 @@
 import { ShieldCheck } from 'lucide-react';
 import { IMAGES, Language, UI_COPY } from '../data/balajiData';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
 
 interface FounderSectionProps {
   lang: Language;
@@ -12,17 +13,18 @@ export function FounderSection({ lang }: FounderSectionProps) {
   return (
     <section className="py-12 md:py-16 bg-light-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-6 md:p-8 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-4">
-            <div className="aspect-square rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container">
-              <ResilientImage
-                src={IMAGES.founder}
-                alt="Tukaram Survase, Founder and Proprietor of Balaji Mall"
-                fallbackLabel="Tukaram Survase"
-                className="w-full h-full object-cover object-top"
-              />
+        <Reveal>
+          <div className="group bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-6 md:p-8 shadow-sm transition-shadow duration-300 hover:shadow-md grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <div className="md:col-span-4">
+              <div className="aspect-square rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container">
+                <ResilientImage
+                  src={IMAGES.founder}
+                  alt="Tukaram Survase, Founder and Proprietor of Balaji Mall"
+                  fallbackLabel="Tukaram Survase"
+                  className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                />
+              </div>
             </div>
-          </div>
           <div className="md:col-span-8 flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-xs font-medium">
@@ -44,6 +46,7 @@ export function FounderSection({ lang }: FounderSectionProps) {
             </p>
           </div>
         </div>
+        </Reveal>
       </div>
     </section>
   );

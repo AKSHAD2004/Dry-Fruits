@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { GALLERY_ITEMS, Language, UI_COPY } from '../data/balajiData';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
 
 interface GallerySectionProps {
   lang: Language;
@@ -38,41 +39,44 @@ export function GallerySection({ lang }: GallerySectionProps) {
   return (
     <section id="gallery" className="py-12 md:py-16 bg-light-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
-        <div className="flex flex-col gap-2 max-w-2xl">
-          <span className="font-label text-xs font-semibold text-light-primary uppercase tracking-wider">
-            {t.galleryKicker}
-          </span>
-          <h2 className="font-display text-[28px] leading-[34px] md:text-[40px] md:leading-[46px] font-semibold tracking-[-0.012em] text-light-on-surface text-balance">
-            {t.galleryTitle}
-          </h2>
-          <p className="font-body text-base leading-[26px] text-light-on-surface-variant text-pretty">
-            {t.gallerySubtitle}
-          </p>
-        </div>
+        <Reveal>
+          <div className="flex flex-col gap-2 max-w-2xl">
+            <span className="font-label text-xs font-semibold text-light-primary uppercase tracking-wider">
+              {t.galleryKicker}
+            </span>
+            <h2 className="font-display text-[28px] leading-[34px] md:text-[40px] md:leading-[46px] font-semibold tracking-[-0.012em] text-light-on-surface text-balance">
+              {t.galleryTitle}
+            </h2>
+            <p className="font-body text-base leading-[26px] text-light-on-surface-variant text-pretty">
+              {t.gallerySubtitle}
+            </p>
+          </div>
+        </Reveal>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {GALLERY_ITEMS.map((item, idx) => (
-            <figure
-              key={item.id}
-              className="group rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest flex flex-col"
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedIndex(idx)}
-                className="aspect-square overflow-hidden bg-light-surface-container cursor-pointer block w-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-light-primary"
-                aria-label={`Open gallery image: ${item.label[lang]}`}
+            <Reveal key={item.id} delayMs={idx * 75} className="flex">
+              <figure
+                className="w-full group rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest flex flex-col shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
               >
-                <ResilientImage
-                  src={item.imageUrl}
-                  alt={item.imageAlt}
-                  fallbackLabel={item.label[lang]}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              </button>
-              <figcaption className="px-4 py-2.5 border-t border-light-outline-variant text-light-on-surface font-label text-xs font-semibold">
-                {item.label[lang]}
-              </figcaption>
-            </figure>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex(idx)}
+                  className="aspect-square overflow-hidden bg-light-surface-container cursor-pointer block w-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-light-primary"
+                  aria-label={`Open gallery image: ${item.label[lang]}`}
+                >
+                  <ResilientImage
+                    src={item.imageUrl}
+                    alt={item.imageAlt}
+                    fallbackLabel={item.label[lang]}
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                </button>
+                <figcaption className="px-4 py-2.5 border-t border-light-outline-variant text-light-on-surface font-label text-xs font-semibold">
+                  {item.label[lang]}
+                </figcaption>
+              </figure>
+            </Reveal>
           ))}
         </div>
       </div>
@@ -80,14 +84,14 @@ export function GallerySection({ lang }: GallerySectionProps) {
       {/* Lightbox Viewer */}
       {activeItem && selectedIndex !== null && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/75"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/75"
           role="dialog"
           aria-modal="true"
           aria-label={activeItem.label[lang]}
           onClick={() => setSelectedIndex(null)}
         >
           <div
-            className="w-full max-w-3xl bg-light-surface-container-lowest rounded-2xl overflow-hidden border border-light-outline-variant shadow-xl"
+            className="animate-modal-in w-full max-w-3xl bg-light-surface-container-lowest rounded-2xl overflow-hidden border border-light-outline-variant shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative bg-light-inverse-surface aspect-[4/3] max-h-[65vh] w-full flex items-center justify-center">

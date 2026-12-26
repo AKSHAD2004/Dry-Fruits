@@ -139,7 +139,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onOpenQuote('WhatsApp Channel & Bulk Price List')}
-              className="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-sm font-semibold transition-colors duration-150 hover:bg-light-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-sm font-semibold transition-all duration-200 hover:bg-light-primary-container hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary whitespace-nowrap shrink-0 cursor-pointer"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               <span>{t.joinWhatsapp}</span>
@@ -163,7 +163,7 @@ export function Header({
 
         {/* Mobile Navigation Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-4 py-5 shadow-md">
+          <div className="lg:hidden animate-slide-down border-t border-light-outline-variant bg-light-surface-container-lowest px-4 py-5 shadow-md">
             <nav className="flex flex-col gap-3" aria-label="Mobile navigation">
               {navItems.map((item) => (
                 <a

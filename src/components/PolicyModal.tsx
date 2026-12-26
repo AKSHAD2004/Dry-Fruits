@@ -22,14 +22,14 @@ export function PolicyModal({ policyKey, onClose }: PolicyModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/60"
+      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/60"
       role="dialog"
       aria-modal="true"
       aria-labelledby="policy-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-6 shadow-xl flex flex-col gap-4"
+        className="animate-modal-in w-full max-w-lg max-h-[85vh] overflow-y-auto bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-6 shadow-xl flex flex-col gap-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-light-surface-container pb-3">

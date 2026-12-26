@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
+import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { Footer } from './components/Footer';
 import { FounderSection } from './components/FounderSection';
 import { GallerySection } from './components/GallerySection';
@@ -95,6 +96,8 @@ export default function App() {
         policyKey={activePolicy}
         onClose={() => setActivePolicy(null)}
       />
+
+      <FloatingWhatsApp />
     </div>
   );
 }
