@@ -1,0 +1,180 @@
+import { useState } from 'react';
+import { ArrowRight, Truck } from 'lucide-react';
+import {
+  Language,
+  PRODUCTS,
+  ProductCategory,
+  ProductItem,
+  UI_COPY,
+} from '../data/balajiData';
+import { ResilientImage } from './ResilientImage';
+
+interface ProductsSectionProps {
+  lang: Language;
+  onOpenQuote: (subject: string) => void;
+  onSelectProduct: (product: ProductItem) => void;
+}
+
+const FILTER_ORDER: ProductCategory[] = [
+  'all',
+  'green-golden',
+  'brown-black',
+  'mix',
+];
+
+export function ProductsSection({
+  lang,
+  onOpenQuote,
+  onSelectProduct,
+}: ProductsSectionProps) {
+  const [filter, setFilter] = useState<ProductCategory>('all');
+  const t = UI_COPY[lang];
+
+  const visibleProducts = PRODUCTS.filter(
+    (product) => filter === 'all' || product.category === filter
+  );
+
+  return (
+    <section
+      id="products"
+      className="py-12 md:py-16 bg-light-surface-container-low"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="flex flex-col gap-2 max-w-2xl">
+            <span className="font-label text-xs font-semibold text-light-primary uppercase tracking-wider">
+              {t.productsKicker}
+            </span>
+            <h2 className="font-display text-[28px] leading-[34px] md:text-[40px] md:leading-[46px] font-semibold tracking-[-0.012em] text-light-on-surface text-balance">
+              {t.productsTitle}
+            </h2>
+            <p className="font-body text-base leading-[26px] text-light-on-surface-variant text-pretty">
+              {t.productsSubtitle}
+            </p>
+          </div>
+
+          {/* Interactive Category Filters */}
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="tablist"
+            aria-label="Filter raisin varieties"
+          >
+            {FILTER_ORDER.map((category) => {
+              const isActive = filter === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setFilter(category)}
+                  className={`px-4 py-2 rounded-full font-label text-xs font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? 'bg-light-primary text-light-on-primary'
+                      : 'bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container'
+                  }`}
+                >
+                  {t.filters[category]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          {visibleProducts.map((product) => (
+            <article
+              key={product.id}
+              className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden shadow-sm flex flex-col justify-between transition-transform duration-150 ease-out hover:-translate-y-0.5"
+            >
+              <div>
+                <button
+                  type="button"
+                  onClick={() => onSelectProduct(product)}
+                  className="block w-full aspect-[4/3] overflow-hidden bg-light-surface-container text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-light-primary"
+                  aria-label={`View details for ${product.name[lang]}`}
+                >
+                  <ResilientImage
+                    src={product.imageUrl}
+                    alt={product.imageAlt}
+                    fallbackLabel={product.name[lang]}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </button>
+                <div className="p-6 flex flex-col gap-2">
+                  <header className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onSelectProduct(product)}
+                      className="font-headline text-xl font-semibold text-light-on-surface hover:text-light-primary transition-colors text-left cursor-pointer"
+                    >
+                      {product.name[lang]}
+                    </button>
+                    <span
+                      className={`px-3 py-1 rounded-full font-label text-xs font-medium whitespace-nowrap shrink-0 ${
+                        product.isHighlightedBadge
+                          ? 'bg-light-secondary-container text-light-on-secondary-container'
+                          : 'bg-light-surface-container text-light-primary'
+                      }`}
+                    >
+                      {product.badge[lang]}
+                    </span>
+                  </header>
+                  <p className="font-body text-sm leading-[22px] text-light-on-surface-variant text-pretty">
+                    {product.description[lang]}
+                  </p>
+                </div>
+              </div>
+              <footer className="px-6 pb-6 pt-3 flex items-center justify-between gap-3 border-t border-light-surface-container">
+                <span className="font-mono text-xs font-medium text-light-on-surface-variant tabular-nums">
+                  {product.packSpec[lang]}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenQuote(product.name.en)}
+                  className="inline-flex items-center gap-1 font-label text-sm font-semibold text-light-primary hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>{t.inquireNow}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </footer>
+            </article>
+          ))}
+
+          {/* Custom Bulk Order Card */}
+          <article className="bg-light-primary text-light-on-primary rounded-xl p-6 flex flex-col justify-between gap-6">
+            <div className="flex flex-col gap-4">
+              <span className="w-12 h-12 rounded-full bg-light-primary-container text-light-on-primary-container inline-flex items-center justify-center">
+                <Truck className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h3 className="font-headline text-2xl leading-[30px] font-semibold text-light-on-primary">
+                {t.customBulkTitle}
+              </h3>
+              <p className="font-body text-sm leading-[22px] text-light-on-primary/90 text-pretty">
+                {t.customBulkBody}
+              </p>
+            </div>
+            <div className="flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenQuote('Custom Distributor Order (50+ Boxes)')
+                }
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-sm font-semibold hover:bg-accent transition-colors duration-150 cursor-pointer whitespace-nowrap"
+              >
+                <span>{t.customBulkCta}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <a
+                href="tel:+918446310771"
+                className="font-mono text-xs font-medium text-light-on-primary-container text-center hover:text-light-on-primary transition-colors tabular-nums"
+              >
+                {t.callPrefix} +91 84463 10771
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}

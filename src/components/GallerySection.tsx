@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { GALLERY_ITEMS, Language, UI_COPY } from '../data/balajiData';
+import { ResilientImage } from './ResilientImage';
+
+interface GallerySectionProps {
+  lang: Language;
+}
+
+export function GallerySection({ lang }: GallerySectionProps) {
+  const t = UI_COPY[lang];
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (selectedIndex === null) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedIndex(null);
+      if (e.key === 'ArrowRight') {
+        setSelectedIndex((prev) =>
+          prev === null ? null : (prev + 1) % GALLERY_ITEMS.length
+        );
+      }
+      if (e.key === 'ArrowLeft') {
+        setSelectedIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
+        );
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [selectedIndex]);
+
+  const activeItem =
+    selectedIndex !== null ? GALLERY_ITEMS[selectedIndex] : null;
+
+  return (
+    <section id="gallery" className="py-12 md:py-16 bg-light-surface">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
+        <div className="flex flex-col gap-2 max-w-2xl">
+          <span className="font-label text-xs font-semibold text-light-primary uppercase tracking-wider">
+            {t.galleryKicker}
+          </span>
+          <h2 className="font-display text-[28px] leading-[34px] md:text-[40px] md:leading-[46px] font-semibold tracking-[-0.012em] text-light-on-surface text-balance">
+            {t.galleryTitle}
+          </h2>
+          <p className="font-body text-base leading-[26px] text-light-on-surface-variant text-pretty">
+            {t.gallerySubtitle}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {GALLERY_ITEMS.map((item, idx) => (
+            <figure
+              key={item.id}
+              className="group rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest flex flex-col"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedIndex(idx)}
+                className="aspect-square overflow-hidden bg-light-surface-container cursor-pointer block w-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-light-primary"
+                aria-label={`Open gallery image: ${item.label[lang]}`}
+              >
+                <ResilientImage
+                  src={item.imageUrl}
+                  alt={item.imageAlt}
+                  fallbackLabel={item.label[lang]}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </button>
+              <figcaption className="px-4 py-2.5 border-t border-light-outline-variant text-light-on-surface font-label text-xs font-semibold">
+                {item.label[lang]}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      {/* Lightbox Viewer */}
+      {activeItem && selectedIndex !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/75"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeItem.label[lang]}
+          onClick={() => setSelectedIndex(null)}
+        >
+          <div
+            className="w-full max-w-3xl bg-light-surface-container-lowest rounded-2xl overflow-hidden border border-light-outline-variant shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative bg-light-inverse-surface aspect-[4/3] max-h-[65vh] w-full flex items-center justify-center">
+              <ResilientImage
+                src={activeItem.imageUrl}
+                alt={activeItem.imageAlt}
+                fallbackLabel={activeItem.label[lang]}
+                variant="dark"
+                className="w-full h-full object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setSelectedIndex(null)}
+                aria-label="Close gallery viewer"
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-light-inverse-surface/80 text-light-inverse-on-surface hover:bg-light-inverse-surface inline-flex items-center justify-center cursor-pointer"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 className="font-headline text-xl font-semibold text-light-on-surface">
+                  {activeItem.label[lang]}
+                </h3>
+                <p className="font-body text-sm text-light-on-surface-variant">
+                  {activeItem.detail[lang]}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedIndex(
+                      (selectedIndex - 1 + GALLERY_ITEMS.length) %
+                        GALLERY_ITEMS.length
+                    )
+                  }
+                  aria-label="Previous image"
+                  className="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface hover:bg-light-surface-container text-light-on-surface inline-flex items-center justify-center cursor-pointer"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <span className="font-mono text-xs font-medium text-light-on-surface-variant tabular-nums px-1.5">
+                  {selectedIndex + 1} / {GALLERY_ITEMS.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedIndex((selectedIndex + 1) % GALLERY_ITEMS.length)
+                  }
+                  aria-label="Next image"
+                  className="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface hover:bg-light-surface-container text-light-on-surface inline-flex items-center justify-center cursor-pointer"
+                >
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

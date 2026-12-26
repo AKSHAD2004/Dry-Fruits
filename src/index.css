@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-accent: #D49B2A;
+  --color-light-primary: #004526;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #1B5E3A;
+  --color-light-on-primary-container: #92D5A8;
+  --color-light-secondary: #7D5700;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FDBF4C;
+  --color-light-on-secondary-container: #704E00;
+  --color-light-tertiary: #662731;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #823D47;
+  --color-light-on-tertiary-container: #FFB2BA;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #F8FAF4;
+  --color-light-on-background: #191C19;
+  --color-light-surface: #F8FAF4;
+  --color-light-surface-dim: #D8DBD5;
+  --color-light-surface-bright: #F8FAF4;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F2F4EF;
+  --color-light-surface-container: #ECEFE9;
+  --color-light-surface-container-high: #E6E9E3;
+  --color-light-surface-container-highest: #E1E3DE;
+  --color-light-on-surface: #191C19;
+  --color-light-surface-variant: #DCE5DB;
+  --color-light-on-surface-variant: #404942;
+  --color-light-outline: #707971;
+  --color-light-outline-variant: #C0C9BF;
+  --color-light-inverse-surface: #2E312E;
+  --color-light-inverse-on-surface: #EFF2EC;
+  --color-light-inverse-primary: #92D5A8;
+  --color-light-shadow: #000000;
+  --color-light-scrim: #000000;
+
+  /* Fonts */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-headline: "Fraunces", Georgia, serif;
+  --font-title: "Proza Libre", system-ui, sans-serif;
+  --font-body: "Proza Libre", system-ui, sans-serif;
+  --font-label: "Proza Libre", system-ui, sans-serif;
+  --font-mono: "Chivo Mono", ui-monospace, monospace;
+
+  /* Spacing */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 64px;
+  --spacing-page-margin: 24px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-default: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Motion */
+  --transition-duration-state-change: 150ms;
+  --transition-duration-surface-enter: 250ms;
+  --transition-duration-surface-exit: 150ms;
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 84px;
+  }
+  body {
+    background-color: var(--color-light-surface);
+    color: var(--color-light-on-surface);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Balaji Mall — Wholesale Raisins",
+  "description": "Wholesale dry fruits and premium vineyard raisins supplier based in Solapur, Maharashtra, serving retailers, distributors, and food manufacturers across India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

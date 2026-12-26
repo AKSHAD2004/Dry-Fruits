@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react';
+import { AboutSection } from './components/AboutSection';
+import { Footer } from './components/Footer';
+import { FounderSection } from './components/FounderSection';
+import { GallerySection } from './components/GallerySection';
+import { Header } from './components/Header';
+import { HeroCarousel } from './components/HeroCarousel';
+import { MetricsBanner } from './components/MetricsBanner';
+import { PolicyModal } from './components/PolicyModal';
+import { ProductDetailModal } from './components/ProductDetailModal';
+import { ProductsSection } from './components/ProductsSection';
+import { QuoteModal } from './components/QuoteModal';
+import { ReviewsSection } from './components/ReviewsSection';
+import { Language, PolicyKey, ProductItem } from './data/balajiData';
+
+const SECTION_IDS = ['home', 'about', 'products', 'gallery', 'contact'];
+
+export default function App() {
+  const [lang, setLang] = useState<Language>('en');
+  const [activeSection, setActiveSection] = useState<string>('home');
+  const [quoteSubject, setQuoteSubject] = useState<string | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(
+    null
+  );
+  const [activePolicy, setActivePolicy] = useState<PolicyKey | null>(null);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.4, 0.7] }
+    );
+
+    SECTION_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface font-body">
+      <Header
+        lang={lang}
+        onLanguageChange={setLang}
+        activeSection={activeSection}
+        onOpenQuote={setQuoteSubject}
+      />
+
+      <main className="flex-1">
+        <HeroCarousel lang={lang} onOpenQuote={setQuoteSubject} />
+        <AboutSection lang={lang} />
+        <ProductsSection
+          lang={lang}
+          onOpenQuote={setQuoteSubject}
+          onSelectProduct={setSelectedProduct}
+        />
+        <MetricsBanner lang={lang} />
+        <GallerySection lang={lang} />
+        <ReviewsSection lang={lang} />
+        <FounderSection lang={lang} />
+      </main>
+
+      <Footer
+        lang={lang}
+        onOpenPolicy={setActivePolicy}
+        onOpenQuote={setQuoteSubject}
+      />
+
+      <QuoteModal
+        isOpen={quoteSubject !== null}
+        subject={quoteSubject || 'General Wholesale Inquiry'}
+        onClose={() => setQuoteSubject(null)}
+      />
+
+      <ProductDetailModal
+        product={selectedProduct}
+        lang={lang}
+        onClose={() => setSelectedProduct(null)}
+        onInquire={setQuoteSubject}
+      />
+
+      <PolicyModal
+        policyKey={activePolicy}
+        onClose={() => setActivePolicy(null)}
+      />
+    </div>
+  );
+}

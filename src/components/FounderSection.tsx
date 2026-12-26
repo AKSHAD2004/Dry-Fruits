@@ -1,0 +1,50 @@
+import { ShieldCheck } from 'lucide-react';
+import { IMAGES, Language, UI_COPY } from '../data/balajiData';
+import { ResilientImage } from './ResilientImage';
+
+interface FounderSectionProps {
+  lang: Language;
+}
+
+export function FounderSection({ lang }: FounderSectionProps) {
+  const t = UI_COPY[lang];
+
+  return (
+    <section className="py-12 md:py-16 bg-light-surface">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-6 md:p-8 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div className="md:col-span-4">
+            <div className="aspect-square rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container">
+              <ResilientImage
+                src={IMAGES.founder}
+                alt="Tukaram Survase, Founder and Proprietor of Balaji Mall"
+                fallbackLabel="Tukaram Survase"
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+          </div>
+          <div className="md:col-span-8 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-xs font-medium">
+                {t.founderBadge}
+              </span>
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container text-light-primary font-label text-xs font-medium">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.trustedSeal}</span>
+              </span>
+            </div>
+            <h2 className="font-display text-[28px] leading-[34px] md:text-[40px] md:leading-[46px] font-semibold tracking-[-0.012em] text-light-on-surface">
+              Tukaram Survase
+            </h2>
+            <p className="font-body text-base leading-[26px] text-light-on-surface-variant text-pretty">
+              {t.founderP1}
+            </p>
+            <p className="font-body text-sm leading-[22px] text-light-on-surface-variant text-pretty">
+              {t.founderP2}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
