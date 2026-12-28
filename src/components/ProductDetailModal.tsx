@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { Language, ProductItem, UI_COPY } from '../data/balajiData';
-import { ResilientImage } from './ResilientImage';
+import { productArt, ResilientImage } from './ResilientImage';
 
 interface ProductDetailModalProps {
   product: ProductItem | null;
@@ -44,7 +44,7 @@ export function ProductDetailModal({
           <ResilientImage
             src={product.imageUrl}
             alt={product.imageAlt}
-            fallbackLabel={product.name[lang]}
+            fallbackSrc={productArt(product.id)}
             className="w-full h-full object-cover"
           />
         </div>

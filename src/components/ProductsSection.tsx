@@ -7,7 +7,7 @@ import {
   ProductItem,
   UI_COPY,
 } from '../data/balajiData';
-import { ResilientImage } from './ResilientImage';
+import { productArt, ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 
 interface ProductsSectionProps {
@@ -38,7 +38,7 @@ export function ProductsSection({
   return (
     <section
       id="products"
-      className="py-12 md:py-16 bg-light-surface-container-low"
+      className="py-12 md:py-16 bg-orchard bg-orchard-deep"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
         <Reveal>
@@ -86,7 +86,7 @@ export function ProductsSection({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {visibleProducts.map((product, idx) => (
-            <Reveal key={product.id} delayMs={idx * 70} className="flex">
+            <Reveal key={product.id} delayMs={idx * 90} from="zoom" className="flex">
               <article
                 className="w-full bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden shadow-sm flex flex-col justify-between transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-md hover:border-light-primary/35"
               >
@@ -100,7 +100,7 @@ export function ProductsSection({
                     <ResilientImage
                       src={product.imageUrl}
                       alt={product.imageAlt}
-                      fallbackLabel={product.name[lang]}
+                      fallbackSrc={productArt(product.id)}
                       className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                   </button>

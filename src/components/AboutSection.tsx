@@ -11,10 +11,10 @@ export function AboutSection({ lang }: AboutSectionProps) {
   const t = UI_COPY[lang];
 
   return (
-    <section id="about" className="py-12 md:py-16 bg-light-surface">
+    <section id="about" className="py-12 md:py-16 bg-orchard">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          <Reveal className="lg:col-span-6 flex flex-col gap-4">
+          <Reveal from="left" className="lg:col-span-6 flex flex-col gap-4">
             <span
               role="status"
               className="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container text-light-primary font-label text-xs font-semibold"
@@ -60,14 +60,14 @@ export function AboutSection({ lang }: AboutSectionProps) {
             </div>
           </Reveal>
 
-          <Reveal delayMs={120} className="lg:col-span-6">
+          <Reveal delayMs={120} from="right" className="lg:col-span-6">
             <div className="group relative rounded-2xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest shadow-sm transition-shadow duration-300 hover:shadow-md">
               <div className="overflow-hidden">
                 <ResilientImage
                   src={IMAGES.warehouse}
                   alt="Balaji Mall hygienic raisin sorting and wholesale packaging warehouse in Solapur"
                   className="w-full h-80 md:h-[420px] object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  fallbackLabel="Solapur Sorting & Packaging Warehouse"
+                  fallbackSrc="/img/mix.webp"
                 />
               </div>
               <div className="p-6 bg-light-surface-container-lowest border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-4">

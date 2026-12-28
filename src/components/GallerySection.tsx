@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { GALLERY_ITEMS, Language, UI_COPY } from '../data/balajiData';
-import { ResilientImage } from './ResilientImage';
+import { productArt, ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 
 interface GallerySectionProps {
@@ -37,7 +37,7 @@ export function GallerySection({ lang }: GallerySectionProps) {
     selectedIndex !== null ? GALLERY_ITEMS[selectedIndex] : null;
 
   return (
-    <section id="gallery" className="py-12 md:py-16 bg-light-surface">
+    <section id="gallery" className="py-12 md:py-16 bg-orchard">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
         <Reveal>
           <div className="flex flex-col gap-2 max-w-2xl">
@@ -55,7 +55,7 @@ export function GallerySection({ lang }: GallerySectionProps) {
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {GALLERY_ITEMS.map((item, idx) => (
-            <Reveal key={item.id} delayMs={idx * 75} className="flex">
+            <Reveal key={item.id} delayMs={idx * 90} from="zoom" className="flex">
               <figure
                 className="w-full group rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest flex flex-col shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
               >
@@ -68,7 +68,7 @@ export function GallerySection({ lang }: GallerySectionProps) {
                   <ResilientImage
                     src={item.imageUrl}
                     alt={item.imageAlt}
-                    fallbackLabel={item.label[lang]}
+                    fallbackSrc={item.id === 'g-dispatch' ? '/img/mix.webp' : productArt(item.id)}
                     className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                 </button>
@@ -98,7 +98,7 @@ export function GallerySection({ lang }: GallerySectionProps) {
               <ResilientImage
                 src={activeItem.imageUrl}
                 alt={activeItem.imageAlt}
-                fallbackLabel={activeItem.label[lang]}
+                fallbackSrc={activeItem.id === 'g-dispatch' ? '/img/mix.webp' : productArt(activeItem.id)}
                 variant="dark"
                 className="w-full h-full object-cover"
               />

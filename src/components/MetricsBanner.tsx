@@ -92,7 +92,7 @@ export function MetricsBanner({ lang }: MetricsBannerProps) {
 
   return (
     <section
-      className="bg-light-primary text-light-on-primary py-10 md:py-14"
+      className="metrics-band text-light-on-primary py-14 md:py-20"
       aria-label="Key wholesale metrics"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">

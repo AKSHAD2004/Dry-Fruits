@@ -11,7 +11,7 @@ export function FounderSection({ lang }: FounderSectionProps) {
   const t = UI_COPY[lang];
 
   return (
-    <section className="py-12 md:py-16 bg-light-surface">
+    <section className="py-12 md:py-16 bg-orchard">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <Reveal>
           <div className="group bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-6 md:p-8 shadow-sm transition-shadow duration-300 hover:shadow-md grid grid-cols-1 md:grid-cols-12 gap-8 items-center">

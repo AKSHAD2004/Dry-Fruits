@@ -68,6 +68,12 @@ export function QuoteModal({ isOpen, subject, onClose }: QuoteModalProps) {
     } catch {
       // ignore storage quota failures
     }
+    const message = `Hello Balaji Mall, I would like a wholesale quote for: ${record.product}. Name/Business: ${record.name}. Phone: ${record.phone}. Qty: ${record.boxes} boxes (15 kg). City: ${record.city}.`;
+    window.open(
+      `https://wa.me/918446310771?text=${encodeURIComponent(message)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
     setRecent(next);
     setSubmitted(record);
     setName('');
@@ -121,11 +127,10 @@ export function QuoteModal({ isOpen, subject, onClose }: QuoteModalProps) {
               />
               <div className="flex flex-col gap-1">
                 <p className="font-title text-sm font-semibold text-light-on-surface">
-                  Inquiry Recorded · {submitted.id}
+                  One more step: press send in WhatsApp
                 </p>
                 <p className="font-body text-sm text-light-on-surface-variant">
-                  Thank you, {submitted.name}. Our Solapur wholesale desk will
-                  reach out to {submitted.phone} shortly.
+                  {submitted.name}, your enquiry is ready in WhatsApp. It reaches our Solapur desk only after you press send. If WhatsApp did not open, use the button below.
                 </p>
               </div>
             </div>
@@ -137,7 +142,7 @@ export function QuoteModal({ isOpen, subject, onClose }: QuoteModalProps) {
               className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-sm font-semibold hover:bg-light-primary-container transition-colors"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Send on WhatsApp Now</span>
+              <span>Open WhatsApp</span>
             </a>
 
             <button
@@ -241,7 +246,7 @@ export function QuoteModal({ isOpen, subject, onClose }: QuoteModalProps) {
               type="submit"
               className="w-full py-3 rounded-full bg-light-primary text-light-on-primary font-label text-sm font-semibold hover:bg-light-primary-container transition-colors cursor-pointer"
             >
-              Send Wholesale Inquiry
+              Send enquiry on WhatsApp
             </button>
 
             <a
@@ -259,7 +264,7 @@ export function QuoteModal({ isOpen, subject, onClose }: QuoteModalProps) {
         {recent.length > 0 && (
           <div className="pt-4 border-t border-light-outline-variant flex flex-col gap-2">
             <span className="font-label text-xs font-semibold text-light-on-surface-variant">
-              Recent inquiries saved on this device
+              Your recent enquiries on this device
             </span>
             <ul className="flex flex-col gap-1.5">
               {recent.slice(0, 3).map((item) => (

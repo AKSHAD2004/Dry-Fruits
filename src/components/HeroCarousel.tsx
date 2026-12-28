@@ -1,155 +1,132 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, BadgeCheck } from 'lucide-react';
-import { IMAGES, Language, UI_COPY } from '../data/balajiData';
-import { ResilientImage } from './ResilientImage';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Pause, Play } from 'lucide-react';
+import { Language, PRODUCTS, ProductItem, UI_COPY } from '../data/balajiData';
+import { productArt } from './ResilientImage';
 
 interface HeroCarouselProps {
   lang: Language;
+  ready: boolean;
   onOpenQuote: (subject: string) => void;
+  onSelectProduct: (product: ProductItem) => void;
 }
 
-export function HeroCarousel({ lang, onOpenQuote }: HeroCarouselProps) {
+export function HeroCarousel({ lang, ready, onOpenQuote, onSelectProduct }: HeroCarouselProps) {
   const t = UI_COPY[lang];
   const slides = t.heroSlides;
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  const safeIndex = currentSlide % slides.length;
-  const activeSlide = slides[safeIndex];
+  const [current, setCurrent] = useState(0);
+  const [playing, setPlaying] = useState(
+    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const [hovered, setHovered] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const slide = slides[current % slides.length];
 
   useEffect(() => {
-    if (isPaused) return;
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    const video = videoRef.current;
+    if (!video) return;
+    if (playing) video.play().catch(() => setPlaying(false));
+    else video.pause();
+  }, [playing]);
 
-    const timer = window.setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 6500);
+  useEffect(() => {
+    if (!ready || !playing || hovered) return;
+    const timer = window.setInterval(() => setCurrent((c) => (c + 1) % slides.length), 6500);
     return () => window.clearInterval(timer);
-  }, [isPaused, slides.length]);
-
-  const goPrev = () => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-  };
-
-  const goNext = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
-  };
+  }, [ready, playing, hovered, slides.length]);
 
   return (
-    <section
-      id="home"
-      className="relative overflow-hidden bg-light-inverse-surface"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
-      aria-label="Featured highlights"
-    >
-      <div className="relative min-h-[540px] md:min-h-[600px] flex items-center">
-        <ResilientImage
-          src={IMAGES.heroVineyard}
-          alt="Sunlit Maharashtra grape vineyards and baskets of green, golden, and black raisins"
-          className="absolute inset-0 w-full h-full object-cover animate-ken-burns"
-          fallbackLabel="Maharashtra Vineyard Raisins"
-          variant="dark"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-r from-[#1f231f]/95 via-[#242824]/82 to-[#2E312E]/35"
-          aria-hidden="true"
-        />
+    <section id="home" className="relative overflow-hidden bg-[#1E0A16] text-[#FDF6E8]" aria-label="Highlights">
+      <video
+        ref={videoRef}
+        className="absolute inset-0 w-full h-full object-cover"
+        src="/hero.mp4"
+        poster="/hero-poster.jpg"
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute inset-0 bg-gradient-to-r from-[#1E0A16]/95 via-[#1E0A16]/70 to-transparent"
+        aria-hidden="true"
+      />
 
-        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 py-12 md:py-16">
-          <div key={safeIndex} className="max-w-2xl flex flex-col gap-6">
-            <span
-              role="status"
-              className="animate-fade-up self-start inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-xs font-semibold tracking-wide shadow-sm"
-            >
-              <BadgeCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{activeSlide.badge}</span>
-            </span>
-
-            <h1
-              style={{ animationDelay: '70ms' }}
-              className="animate-fade-up font-display text-[32px] leading-[38px] md:text-[52px] md:leading-[58px] font-bold tracking-[-0.015em] text-light-inverse-on-surface text-balance"
-            >
-              {activeSlide.title}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-8 md:pt-14 flex flex-col gap-10 min-h-[calc(100svh-120px)] justify-between">
+        {ready && (
+          <div
+            key={current}
+            className="max-w-2xl flex flex-col gap-6 my-auto"
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+          >
+            <h1 className="animate-fade-up font-display text-4xl leading-[1.12] md:text-6xl md:leading-[1.08] font-bold text-balance">
+              {slide.title}
             </h1>
-
-            <p
-              style={{ animationDelay: '140ms' }}
-              className="animate-fade-up font-body text-base leading-[26px] text-light-inverse-on-surface/90 max-w-xl text-pretty"
-            >
-              {activeSlide.subtitle}
+            <p style={{ animationDelay: '120ms' }} className="animate-fade-up text-base md:text-lg leading-relaxed text-[#FDF6E8]/85 max-w-xl">
+              {slide.subtitle}
             </p>
-
-            <div
-              style={{ animationDelay: '210ms' }}
-              className="animate-fade-up flex flex-wrap items-center gap-4 pt-1"
-            >
+            <p style={{ animationDelay: '180ms' }} className="animate-fade-up text-sm font-semibold text-[#F2B63D]">
+              {slide.badge}
+            </p>
+            <div style={{ animationDelay: '240ms' }} className="animate-fade-up flex flex-wrap gap-4">
               <button
                 type="button"
                 onClick={() => onOpenQuote('General Wholesale Inquiry')}
-                className="group inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-sm font-semibold transition-all duration-200 hover:bg-accent hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary-container cursor-pointer whitespace-nowrap"
+                className="btn-shine group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#F2B63D] text-[#2A1020] text-sm font-semibold hover:bg-[#FFCB5C] transition-colors cursor-pointer"
               >
-                <span>{t.requestBulkQuote}</span>
-                <ArrowRight
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
+                {t.requestBulkQuote}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </button>
-
               <a
                 href="#products"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-surface-container-lowest/95 text-light-primary font-label text-sm font-semibold transition-all duration-200 hover:bg-light-surface-container-lowest hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-surface-container-lowest whitespace-nowrap"
+                className="inline-flex items-center px-7 py-3.5 rounded-full border border-[#FDF6E8]/60 text-sm font-semibold hover:bg-[#FDF6E8] hover:text-[#2A1020] transition-colors"
               >
-                <span>{t.exploreVarieties}</span>
+                {t.exploreVarieties}
               </a>
             </div>
+          </div>
+        )}
 
-            {/* Carousel Controls */}
-            <div className="flex items-center gap-4 pt-2">
-              <div className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mt-auto">
+          <ul className="grid grid-cols-4 gap-3 sm:gap-5">
+            {PRODUCTS.filter((p) => p.category !== 'mix').map((product, i) => (
+              <li key={product.id} className={ready ? 'animate-fade-up' : 'opacity-0'} style={{ animationDelay: `${350 + i * 110}ms` }}>
                 <button
                   type="button"
-                  onClick={goPrev}
-                  aria-label="Previous highlight"
-                  className="w-10 h-10 rounded-full bg-light-surface-container-lowest/20 text-light-inverse-on-surface hover:bg-light-surface-container-lowest/35 inline-flex items-center justify-center transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary-container"
+                  onClick={() => onSelectProduct(product)}
+                  className="group flex flex-col items-center gap-2 cursor-pointer"
                 >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <img
+                    src={productArt(product.id)}
+                    alt=""
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-[#FDF6E8]/40 group-hover:border-[#F2B63D] group-hover:scale-110 group-hover:rotate-6 transition-all duration-300"
+                  />
+                  <span className="text-xs font-semibold text-center">{product.name[lang]}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={goNext}
-                  aria-label="Next highlight"
-                  className="w-10 h-10 rounded-full bg-light-surface-container-lowest/20 text-light-inverse-on-surface hover:bg-light-surface-container-lowest/35 inline-flex items-center justify-center transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary-container"
-                >
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-              <div className="flex items-center gap-2" role="tablist" aria-label="Hero slides">
-                {slides.map((slide, idx) => {
-                  const isActive = idx === safeIndex;
-                  return (
-                    <button
-                      key={slide.badge}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-label={`Slide ${idx + 1}`}
-                      onClick={() => setCurrentSlide(idx)}
-                      className={`h-2 rounded-full transition-all duration-150 cursor-pointer ${
-                        isActive
-                          ? 'w-7 bg-light-secondary-container'
-                          : 'w-2 bg-light-inverse-on-surface/50 hover:bg-light-inverse-on-surface/80'
-                      }`}
-                    />
-                  );
-                })}
-              </div>
-            </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-center gap-3 sm:mr-44">
+            {slides.map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Show highlight ${i + 1}`}
+                aria-current={i === current}
+                onClick={() => setCurrent(i)}
+                className={`h-2 rounded-full transition-all cursor-pointer ${i === current ? 'w-8 bg-[#F2B63D]' : 'w-2 bg-[#FDF6E8]/50'}`}
+              />
+            ))}
+            <button
+              type="button"
+              onClick={() => setPlaying((p) => !p)}
+              aria-label={playing ? 'Pause background video' : 'Play background video'}
+              className="ml-2 w-10 h-10 rounded-full bg-[#FDF6E8]/15 hover:bg-[#FDF6E8]/30 inline-flex items-center justify-center cursor-pointer"
+            >
+              {playing ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+            </button>
           </div>
         </div>
       </div>

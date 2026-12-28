@@ -4,9 +4,10 @@ interface RevealProps {
   children: ReactNode;
   className?: string;
   delayMs?: number;
+  from?: 'below' | 'left' | 'right' | 'zoom';
 }
 
-export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
+export function Reveal({ children, className = '', delayMs = 0, from = 'below' }: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -43,7 +44,14 @@ export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
         transitionDelay: visible ? `${delayMs}ms` : '0ms',
       }}
       className={`transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+        visible
+          ? 'opacity-100 translate-x-0 translate-y-0 scale-100'
+          : {
+              below: 'opacity-0 translate-y-8',
+              left: 'opacity-0 -translate-x-8',
+              right: 'opacity-0 translate-x-8',
+              zoom: 'opacity-0 scale-90',
+            }[from]
       } ${className}`}
     >
       {children}

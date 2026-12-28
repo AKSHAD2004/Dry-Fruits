@@ -426,7 +426,7 @@ export const UI_COPY: Record<
       gallery: 'Gallery',
       contact: 'Contact Us',
     },
-    joinWhatsapp: 'Join WhatsApp Channel',
+    joinWhatsapp: 'Get Price List',
     heroSlides: [
       {
         badge: 'Solapur · Pandharpur · Tasgaon · Sangli',
@@ -506,7 +506,7 @@ export const UI_COPY: Record<
       returns: 'Refund & Returns Policy',
       terms: 'Terms & Conditions',
     },
-    copyright: 'Copyright © 2025 Balaji Mall | Solapur, Maharashtra',
+    copyright: 'Copyright © 2026 Balaji Mall | Solapur, Maharashtra',
   },
   hi: {
     utilityShipping: 'ऑल इंडिया थोक डिलीवरी सेवा',
@@ -520,7 +520,7 @@ export const UI_COPY: Record<
       gallery: 'गैलरी',
       contact: 'संपर्क करें',
     },
-    joinWhatsapp: 'व्हाट्सएप चैनल जुड़ें',
+    joinWhatsapp: 'प्राइस लिस्ट पाएं',
     heroSlides: [
       {
         badge: 'सोलापुर · पंढरपुर · तासगांव · सांगली',
@@ -612,7 +612,7 @@ export const UI_COPY: Record<
       gallery: 'Galerie',
       contact: 'Contact',
     },
-    joinWhatsapp: 'Rejoindre WhatsApp',
+    joinWhatsapp: 'Liste des prix',
     heroSlides: [
       {
         badge: 'Solapur · Pandharpur · Tasgaon · Sangli',
@@ -692,6 +692,6 @@ export const UI_COPY: Record<
       returns: 'Retours & Remboursements',
       terms: 'Conditions Générales',
     },
-    copyright: 'Copyright © 2025 Balaji Mall | Solapur, Maharashtra',
+    copyright: 'Copyright © 2026 Balaji Mall | Solapur, Maharashtra',
   },
 };

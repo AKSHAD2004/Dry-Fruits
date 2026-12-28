@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { Footer } from './components/Footer';
@@ -6,6 +6,8 @@ import { FounderSection } from './components/FounderSection';
 import { GallerySection } from './components/GallerySection';
 import { Header } from './components/Header';
 import { HeroCarousel } from './components/HeroCarousel';
+import { IntroAnimation, shouldPlayIntro } from './components/IntroAnimation';
+import { RaisinStrip } from './components/RaisinStrip';
 import { MetricsBanner } from './components/MetricsBanner';
 import { PolicyModal } from './components/PolicyModal';
 import { ProductDetailModal } from './components/ProductDetailModal';
@@ -24,6 +26,9 @@ export default function App() {
     null
   );
   const [activePolicy, setActivePolicy] = useState<PolicyKey | null>(null);
+
+  const [showIntro, setShowIntro] = useState(shouldPlayIntro);
+  const finishIntro = useCallback(() => setShowIntro(false), []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -52,6 +57,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface font-body">
+      {showIntro && <IntroAnimation onDone={finishIntro} />}
+
       <Header
         lang={lang}
         onLanguageChange={setLang}
@@ -60,7 +67,13 @@ export default function App() {
       />
 
       <main className="flex-1">
-        <HeroCarousel lang={lang} onOpenQuote={setQuoteSubject} />
+        <HeroCarousel
+          lang={lang}
+          ready={!showIntro}
+          onOpenQuote={setQuoteSubject}
+          onSelectProduct={setSelectedProduct}
+        />
+        <RaisinStrip />
         <AboutSection lang={lang} />
         <ProductsSection
           lang={lang}

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   BadgeCheck,
-  Leaf,
   Menu,
   MessageCircle,
   Star,
@@ -96,7 +95,7 @@ export function Header({
           {/* Brand Mark */}
           <a href="#home" className="flex items-center gap-2.5 group shrink-0">
             <div className="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
-              <Leaf className="h-5 w-5" aria-hidden="true" />
+              <img src="/favicon.webp" alt="" className="w-9 h-9" />
             </div>
             <div className="flex flex-col">
               <span className="font-headline text-xl font-semibold text-light-on-surface leading-tight whitespace-nowrap">
@@ -193,6 +192,7 @@ export function Header({
             </nav>
           </div>
         )}
+        <div className="scroll-progress" aria-hidden="true" />
       </header>
     </>
   );

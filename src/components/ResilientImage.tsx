@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { Leaf } from 'lucide-react';
 
+/** Local artwork bundled with the site, used when a remote photo cannot load. */
+export const productArt = (id: string) => `/img/${id.replace(/^g-/, '').replace('-raisins', '')}.webp`;
+
 interface ResilientImageProps {
+  fallbackSrc?: string;
   src: string;
   alt: string;
   className?: string;
@@ -15,8 +19,13 @@ export function ResilientImage({
   className = '',
   fallbackLabel,
   variant = 'default',
+  fallbackSrc,
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
+
+  if (failed && fallbackSrc) {
+    return <img src={fallbackSrc} alt={alt} loading="lazy" className={className} />;
+  }
 
   if (failed) {
     return (
@@ -50,6 +59,7 @@ export function ResilientImage({
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
+      loading="lazy"
       onError={() => setFailed(true)}
       className={className}
     />

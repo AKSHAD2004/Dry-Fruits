@@ -1,4 +1,4 @@
-import { Leaf, Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { CITIES, Language, PolicyKey, UI_COPY } from '../data/balajiData';
 
 interface FooterProps {
@@ -22,8 +22,8 @@ export function Footer({ lang, onOpenPolicy, onOpenQuote }: FooterProps) {
           {/* Column 1: Brand */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
-                <Leaf className="h-5 w-5" aria-hidden="true" />
+              <div className="w-10 h-10 rounded-full bg-light-primary flex items-center justify-center shrink-0">
+                <img src="/favicon.webp" alt="" className="w-9 h-9" />
               </div>
               <span className="font-headline text-xl font-semibold">
                 Balaji Mall
