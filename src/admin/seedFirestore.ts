@@ -6,7 +6,6 @@ import {
   getDocs,
   limit,
   query,
-  serverTimestamp,
   setDoc,
   writeBatch,
 } from 'firebase/firestore';
@@ -18,7 +17,6 @@ import {
   UI_COPY,
 } from '../data/balajiData';
 import { db } from '../lib/firebase';
-import { DEMO_ENQUIRIES, DEMO_ORDERS, DEMO_RATES, DEMO_RATE_HISTORY } from './demoData';
 
 export interface SeedResult {
   created: string[];
@@ -39,11 +37,7 @@ export async function getMissingCollections(): Promise<string[]> {
     'gallery_items',
     'reviews',
     'site_settings',
-    'product_rates',
-    'rate_history',
     'authorized_admins',
-    'enquiries',
-    'orders',
     'activity_logs',
   ];
   const results = await Promise.all(
@@ -177,43 +171,7 @@ export async function seedAllFirestoreCollections(options: {
     return true;
   });
 
-  // 5. product_rates
-  await runStep('product_rates', async () => {
-    if (!(await isCollectionEmpty('product_rates'))) return false;
-    const batch = writeBatch(db!);
-    DEMO_RATES.forEach((rate) => {
-      batch.set(doc(db!, 'product_rates', rate.id), {
-        product_name: rate.product_name,
-        grade: rate.grade,
-        rate_per_kg: rate.rate_per_kg,
-        box_weight_kg: rate.box_weight_kg,
-        moq_boxes: rate.moq_boxes,
-        notes: rate.notes,
-        updated_at: nowIso,
-      });
-    });
-    await batch.commit();
-    return true;
-  });
-
-  // 6. rate_history
-  await runStep('rate_history', async () => {
-    if (!(await isCollectionEmpty('rate_history'))) return false;
-    const batch = writeBatch(db!);
-    DEMO_RATE_HISTORY.forEach((entry) => {
-      batch.set(doc(db!, 'rate_history', entry.id), {
-        product_name: entry.product_name,
-        old_rate_per_kg: entry.old_rate_per_kg,
-        new_rate_per_kg: entry.new_rate_per_kg,
-        changed_by: options.adminName || options.adminEmail || 'Owner',
-        changed_at: nowIso,
-      });
-    });
-    await batch.commit();
-    return true;
-  });
-
-  // 7. authorized_admins
+  // 5. authorized_admins
   await runStep('authorized_admins', async () => {
     if (!(await isCollectionEmpty('authorized_admins'))) return false;
     const identifier = options.adminEmail || options.adminUid || 'owner@balajimall';
@@ -226,57 +184,7 @@ export async function seedAllFirestoreCollections(options: {
     return true;
   });
 
-  // 8. enquiries
-  await runStep('enquiries', async () => {
-    if (!(await isCollectionEmpty('enquiries'))) return false;
-    const batch = writeBatch(db!);
-    DEMO_ENQUIRIES.forEach((enq) => {
-      batch.set(doc(db!, 'enquiries', enq.id), {
-        reference_code: enq.reference_code,
-        product: enq.product,
-        name: enq.name,
-        phone: enq.phone,
-        boxes: enq.boxes,
-        city: enq.city,
-        status: enq.status,
-        notes: enq.notes,
-        created_at: enq.created_at,
-        updated_at: enq.updated_at,
-        server_created_at: serverTimestamp(),
-      });
-    });
-    await batch.commit();
-    return true;
-  });
-
-  // 9. orders
-  await runStep('orders', async () => {
-    if (!(await isCollectionEmpty('orders'))) return false;
-    const batch = writeBatch(db!);
-    DEMO_ORDERS.forEach((ord) => {
-      batch.set(doc(db!, 'orders', ord.id), {
-        order_number: ord.order_number,
-        customer_name: ord.customer_name,
-        phone: ord.phone,
-        city: ord.city,
-        product: ord.product,
-        pack_size: ord.pack_size,
-        boxes: ord.boxes,
-        rate_per_kg: ord.rate_per_kg,
-        total_amount: ord.total_amount,
-        status: ord.status,
-        lr_number: ord.lr_number,
-        notes: ord.notes,
-        created_at: ord.created_at,
-        updated_at: ord.updated_at,
-        server_created_at: serverTimestamp(),
-      });
-    });
-    await batch.commit();
-    return true;
-  });
-
-  // 10. activity_logs
+  // 6. activity_logs
   await runStep('activity_logs', async () => {
     if (!(await isCollectionEmpty('activity_logs'))) return false;
     await addDoc(collection(db!, 'activity_logs'), {

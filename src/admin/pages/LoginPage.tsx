@@ -12,7 +12,7 @@ import { isFirebaseConfigured } from '../../lib/firebase';
 import { useAuth } from '../AuthContext';
 
 export function LoginPage() {
-  const { session, adminProfile, authError, clearAuthError, signIn, signInDemo } = useAuth();
+  const { session, adminProfile, authError, clearAuthError, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from || '/admin';
@@ -20,7 +20,6 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [demoLoading, setDemoLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -117,21 +116,6 @@ export function LoginPage() {
                 variant="primary"
                 isLoading={submitting}
                 isDisabled={!isFirebaseConfigured}
-                width="100%"
-              />
-
-              <Button
-                type="button"
-                label={demoLoading ? 'Signing in...' : 'Demo Admin Login'}
-                variant="secondary"
-                isLoading={demoLoading}
-                onClick={async () => {
-                  setError(null);
-                  clearAuthError();
-                  setDemoLoading(true);
-                  await signInDemo();
-                  setDemoLoading(false);
-                }}
                 width="100%"
               />
             </Stack>

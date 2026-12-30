@@ -154,34 +154,6 @@ async function checkAuthorizedAdmin(currentUser: User): Promise<AdminAuthzResult
   return { authorized: false, role: 'staff' };
 }
 
-const DEMO_SESSION_KEY = 'balaji_demo_admin_session';
-const DEMO_EMAIL_KEY = 'balaji_demo_admin_email';
-const DEMO_PASSWORD_KEY = 'balaji_demo_admin_password';
-
-const getDemoEmail = () =>
-  (typeof window !== 'undefined' && sessionStorage.getItem(DEMO_EMAIL_KEY)) ||
-  'demo.admin@balajimall.com';
-
-const getDemoPassword = () =>
-  (typeof window !== 'undefined' && sessionStorage.getItem(DEMO_PASSWORD_KEY)) ||
-  'DemoAdmin@2026';
-
-const buildDemoUser = (email = getDemoEmail()) =>
-  ({
-    uid: 'demo-admin',
-    email,
-    displayName: 'Demo Admin',
-  }) as User;
-
-const buildDemoAdminProfile = (email = getDemoEmail()): AdminProfile => ({
-  id: 'demo-admin',
-  uid: 'demo-admin',
-  email,
-  full_name: 'Demo Admin',
-  role: 'owner',
-  is_active: true,
-});
-
 interface UpdateCredentialsInput {
   currentPassword: string;
   newEmail?: string;
@@ -196,7 +168,6 @@ interface AuthContextValue {
   isLoading: boolean;
   authError: string | null;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  signInDemo: () => Promise<void>;
   signOut: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<{ error: string | null }>;
   updatePassword: (newPassword: string) => Promise<{ error: string | null }>;
@@ -209,7 +180,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [adminProfile, setAdminProfile] = useState<AdminProfile | null>(null);
-  const [isDemoSession, setIsDemoSession] = useState(false);
+  const isDemoSession = false;
   const [isLoading, setIsLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const inFlightLoadsRef = useRef<Map<string, Promise<void>>>(new Map());
@@ -299,6 +270,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      Object.keys(sessionStorage)
+        .filter((k) => k.startsWith('balaji_demo'))
+        .forEach((k) => sessionStorage.removeItem(k));
+    }
     if (!isFirebaseConfigured || !auth) {
       setIsLoading(false);
       return;
@@ -310,13 +286,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await loadAdminProfile(nextUser);
       } else {
         setAdminProfile(null);
-        if (typeof window !== 'undefined' && sessionStorage.getItem(DEMO_SESSION_KEY) === '1') {
-          setIsDemoSession(true);
-          setUser(buildDemoUser());
-          setAdminProfile(buildDemoAdminProfile());
-        } else {
-          setIsDemoSession(false);
-        }
       }
       setIsLoading(false);
     });
@@ -329,74 +298,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!auth) {
         return { error: 'Firebase is not configured.' };
       }
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem(DEMO_SESSION_KEY);
-      }
-      setIsDemoSession(false);
       setAuthError(null);
       try {
         const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
         await loadAdminProfile(cred.user);
         return { error: null };
       } catch (err) {
-        if (
-          email.trim().toLowerCase() === getDemoEmail().toLowerCase() &&
-          password === getDemoPassword()
-        ) {
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem(DEMO_SESSION_KEY, '1');
-          }
-          setAuthError(null);
-          setIsDemoSession(true);
-          setUser(buildDemoUser());
-          setAdminProfile(buildDemoAdminProfile());
-          return { error: null };
-        }
         return { error: formatFirebaseError(err, 'Failed to sign in.') };
       }
     },
     [loadAdminProfile]
   );
 
-  const signInDemo = useCallback(async () => {
-    setAuthError(null);
-    if (auth) {
-      try {
-        const cred = await signInWithEmailAndPassword(
-          auth,
-          'demo.admin@balajimall.com',
-          'DemoAdmin@2026'
-        );
-        await loadAdminProfile(cred.user);
-        if (auth.currentUser) {
-          if (typeof window !== 'undefined') {
-            sessionStorage.removeItem(DEMO_SESSION_KEY);
-          }
-          setIsDemoSession(false);
-          return;
-        }
-      } catch {
-        // Fall back to local demo session if Firebase rules are not deployed yet.
-      }
-    }
-
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem(DEMO_SESSION_KEY, '1');
-    }
-    setAuthError(null);
-    setIsDemoSession(true);
-    setUser(buildDemoUser());
-    setAdminProfile(buildDemoAdminProfile());
-  }, [loadAdminProfile]);
-
   const signOut = useCallback(async () => {
-    if (typeof window !== 'undefined') {
-      sessionStorage.removeItem(DEMO_SESSION_KEY);
-    }
     if (auth) {
       await firebaseSignOut(auth);
     }
-    setIsDemoSession(false);
     setUser(null);
     setAdminProfile(null);
   }, []);
@@ -437,19 +354,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: 'New password must be at least 6 characters.' };
       }
 
-      if (isDemoSession) {
-        const nextEmail = trimmedEmail || getDemoEmail();
-        if (typeof window !== 'undefined') {
-          sessionStorage.setItem(DEMO_EMAIL_KEY, nextEmail);
-          if (newPassword) {
-            sessionStorage.setItem(DEMO_PASSWORD_KEY, newPassword);
-          }
-        }
-        setUser(buildDemoUser(nextEmail));
-        setAdminProfile(buildDemoAdminProfile(nextEmail));
-        return { error: null };
-      }
-
       if (!auth?.currentUser) {
         return { error: 'No active signed-in session.' };
       }
@@ -484,7 +388,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
       }
     },
-    [isDemoSession, adminProfile]
+    [adminProfile]
   );
 
   const clearAuthError = useCallback(() => setAuthError(null), []);
@@ -499,7 +403,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         authError,
         signIn,
-        signInDemo,
         signOut,
         sendPasswordReset,
         updatePassword,
