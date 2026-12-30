@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
-import { ArrowRight, ArrowUpRight, RefreshCw } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Database, RefreshCw } from 'lucide-react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -14,6 +14,7 @@ import { db } from '../../lib/firebase';
 import type { EnquiryRow } from '../../lib/supabase';
 import { useAuth } from '../AuthContext';
 import { DEMO_ENQUIRIES, getDemoEnquiries, isFirestorePermissionError } from '../demoData';
+import { getMissingCollections, seedAllFirestoreCollections } from '../seedFirestore';
 
 export function DashboardPage() {
   const { adminProfile, isDemoSession } = useAuth();
@@ -22,6 +23,9 @@ export function DashboardPage() {
   const [enquiries, setEnquiries] = useState<EnquiryRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [missingCollections, setMissingCollections] = useState<string[]>([]);
+  const [seeding, setSeeding] = useState(false);
+  const [seedMessage, setSeedMessage] = useState<string | null>(null);
 
   const loadDashboard = async () => {
     if (isDemoSession) {
@@ -46,6 +50,8 @@ export function DashboardPage() {
         ...(d.data() as Omit<EnquiryRow, 'id'>),
       }));
       setEnquiries(rows);
+      const missing = await getMissingCollections();
+      setMissingCollections(missing);
     } catch (err) {
       if (isFirestorePermissionError(err)) {
         setError(
@@ -62,6 +68,32 @@ export function DashboardPage() {
   useEffect(() => {
     void loadDashboard();
   }, [isDemoSession]);
+
+  const handleSeedCollections = async () => {
+    setSeeding(true);
+    setError(null);
+    setSeedMessage(null);
+    try {
+      const result = await seedAllFirestoreCollections({
+        adminEmail: adminProfile?.email,
+        adminName: adminProfile?.full_name,
+        adminUid: adminProfile?.uid,
+      });
+      setMissingCollections([]);
+      setSeedMessage(
+        result.created.length > 0
+          ? `Created in Firestore: ${result.created.join(', ')}.`
+          : 'All Firestore collections already exist.'
+      );
+      await loadDashboard();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to initialize Firestore collections.'
+      );
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
@@ -105,6 +137,36 @@ export function DashboardPage() {
 
       {error && (
         <Banner status="error" title="Could not load dashboard" description={error} />
+      )}
+
+      {seedMessage && (
+        <Banner
+          status="success"
+          title="Firestore collections ready"
+          description={seedMessage}
+          isDismissable
+          onDismiss={() => setSeedMessage(null)}
+        />
+      )}
+
+      {!isDemoSession && !loading && missingCollections.length > 0 && (
+        <Stack gap={2}>
+          <Banner
+            status="warning"
+            title="Some Firestore collections are not initialized yet"
+            description={`Missing in Firebase Console: ${missingCollections.join(', ')}. Click "Initialize All Collections" below to create them with default data.`}
+          />
+          <Stack direction="horizontal">
+            <Button
+              label="Initialize All Collections"
+              variant="primary"
+              size="sm"
+              icon={<Database size={14} />}
+              onClick={() => void handleSeedCollections()}
+              isLoading={seeding}
+            />
+          </Stack>
+        </Stack>
       )}
 
       <Stack direction="horizontal" gap={4} wrap="wrap">

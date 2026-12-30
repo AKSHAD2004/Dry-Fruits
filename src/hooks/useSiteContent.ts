@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { collection, getDocs, orderBy, query, where } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import {
   GALLERY_ITEMS,
   GalleryItem,
@@ -34,59 +34,54 @@ export function useSiteContent(): LiveSiteContent {
       if (!db) return;
       try {
         const [prodSnap, galSnap, revSnap] = await Promise.all([
-          getDocs(
-            query(
-              collection(db, 'products'),
-              where('is_visible', '==', true),
-              orderBy('sort_order', 'asc')
-            )
-          ).catch(() => null),
-          getDocs(
-            query(
-              collection(db, 'gallery_items'),
-              where('is_visible', '==', true),
-              orderBy('sort_order', 'asc')
-            )
-          ).catch(() => null),
-          getDocs(
-            query(
-              collection(db, 'reviews'),
-              where('is_approved', '==', true),
-              where('is_visible', '==', true),
-              orderBy('sort_order', 'asc')
-            )
-          ).catch(() => null),
+          getDocs(collection(db, 'products')).catch(() => null),
+          getDocs(collection(db, 'gallery_items')).catch(() => null),
+          getDocs(collection(db, 'reviews')).catch(() => null),
         ]);
 
         if (cancelled) return;
 
+        const visibleProducts = prodSnap
+          ? (prodSnap.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .filter((p: Record<string, unknown>) => p.is_visible === true)
+              .sort(
+                (a: Record<string, unknown>, b: Record<string, unknown>) =>
+                  (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)
+              ) as unknown as ProductItem[])
+          : [];
+
+        const visibleGallery = galSnap
+          ? (galSnap.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .filter((g: Record<string, unknown>) => g.is_visible === true)
+              .sort(
+                (a: Record<string, unknown>, b: Record<string, unknown>) =>
+                  (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)
+              ) as unknown as GalleryItem[])
+          : [];
+
+        const visibleReviews = revSnap
+          ? (revSnap.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .filter(
+                (r: Record<string, unknown>) =>
+                  r.is_approved === true && r.is_visible === true
+              )
+              .sort(
+                (a: Record<string, unknown>, b: Record<string, unknown>) =>
+                  (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)
+              ) as unknown as ReviewItem[])
+          : [];
+
         setContent({
-          products:
-            prodSnap && !prodSnap.empty
-              ? (prodSnap.docs.map((d) => ({
-                  id: d.id,
-                  ...d.data(),
-                })) as ProductItem[])
-              : PRODUCTS,
-          gallery:
-            galSnap && !galSnap.empty
-              ? (galSnap.docs.map((d) => ({
-                  id: d.id,
-                  ...d.data(),
-                })) as GalleryItem[])
-              : GALLERY_ITEMS,
-          reviews:
-            revSnap && !revSnap.empty
-              ? (revSnap.docs.map((d) => ({
-                  id: d.id,
-                  ...d.data(),
-                })) as ReviewItem[])
-              : REVIEWS,
-          loadedFromDb: Boolean(
-            (prodSnap && !prodSnap.empty) ||
-              (galSnap && !galSnap.empty) ||
-              (revSnap && !revSnap.empty)
-          ),
+          products: visibleProducts.length > 0 ? visibleProducts : PRODUCTS,
+          gallery: visibleGallery.length > 0 ? visibleGallery : GALLERY_ITEMS,
+          reviews: visibleReviews.length > 0 ? visibleReviews : REVIEWS,
+          loadedFromDb:
+            visibleProducts.length > 0 ||
+            visibleGallery.length > 0 ||
+            visibleReviews.length > 0,
         });
       } catch {
         // Fallback to balajiData.ts silently
