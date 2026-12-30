@@ -112,6 +112,7 @@ export interface ProductRow {
   moisture: string;
   pack_options: string[];
   grade_notes: string;
+  price_per_kg?: number;
   stock_status: StockStatus;
   is_visible: boolean;
   sort_order: number;

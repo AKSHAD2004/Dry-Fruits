@@ -53,6 +53,7 @@ interface ProductFormState {
   moisture: string;
   packOptionsText: string;
   gradeNotes: string;
+  pricePerKg: string;
   stockStatus: StockStatus;
   isVisible: boolean;
 }
@@ -79,6 +80,7 @@ const EMPTY_FORM: ProductFormState = {
   moisture: '13% – 15%',
   packOptionsText: '15 kg Master Carton, 10 kg Bulk Pack, 5 kg Retail Bag',
   gradeNotes: '',
+  pricePerKg: '250',
   stockStatus: 'in_stock',
   isVisible: true,
 };
@@ -158,6 +160,7 @@ export function ProductsPage() {
           moisture: p.moisture,
           pack_options: p.packOptions,
           grade_notes: p.gradeNotes,
+          price_per_kg: p.pricePerKg || 0,
           stock_status: 'in_stock',
           is_visible: true,
           sort_order: idx,
@@ -198,6 +201,7 @@ export function ProductsPage() {
       moisture: p.moisture,
       packOptionsText: p.pack_options.join(', '),
       gradeNotes: p.grade_notes,
+      pricePerKg: String(p.price_per_kg ?? ''),
       stockStatus: p.stock_status || 'in_stock',
       isVisible: p.is_visible,
     });
@@ -253,6 +257,7 @@ export function ProductsPage() {
       moisture: form.moisture.trim(),
       pack_options: form.packOptionsText.split(',').map((s) => s.trim()).filter(Boolean),
       grade_notes: form.gradeNotes.trim(),
+      price_per_kg: Math.max(0, Number(form.pricePerKg) || 0),
       stock_status: form.stockStatus,
       is_visible: form.isVisible,
       sort_order: editingId
@@ -450,6 +455,7 @@ export function ProductsPage() {
                 </label>
               </Stack>
               <Stack direction="horizontal" gap={3} wrap="wrap">
+                <TextInput label="Price (₹/kg)" value={form.pricePerKg} onChange={(v) => setForm({ ...form, pricePerKg: v })} width={140} />
                 <TextInput label="Origin" value={form.origin} onChange={(v) => setForm({ ...form, origin: v })} width={240} />
                 <TextInput label="Moisture" value={form.moisture} onChange={(v) => setForm({ ...form, moisture: v })} width={160} />
                 <TextInput label="Shelf Life" value={form.shelfLife} onChange={(v) => setForm({ ...form, shelfLife: v })} width={220} />
@@ -483,6 +489,9 @@ export function ProductsPage() {
                   <Stack gap={1}>
                     <Stack direction="horizontal" gap={2} vAlign="center" wrap="wrap">
                       <Text weight="semibold">{p.name.en}</Text>
+                      {p.price_per_kg ? (
+                        <Badge label={`₹${p.price_per_kg}/kg`} variant="blue" />
+                      ) : null}
                       <Badge label={p.badge.en} variant="gray" />
                       <Badge
                         label={p.stock_status === 'in_stock' ? 'In Stock' : p.stock_status === 'low_stock' ? 'Low Stock' : 'Out of Stock'}

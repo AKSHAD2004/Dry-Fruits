@@ -19,6 +19,7 @@ export interface ProductItem {
   moisture: string;
   packOptions: string[];
   gradeNotes: string;
+  pricePerKg?: number;
 }
 
 export interface HeroSlide {
@@ -93,6 +94,7 @@ export const PRODUCTS: ProductItem[] = [
     moisture: '13% – 15%',
     packOptions: ['15 kg Master Carton', '10 kg Bulk Pack', '5 kg Retail Bag', '1 kg Pouch'],
     gradeNotes: 'Shade-dried Thompson Seedless green kishmish sorted for uniform length, bright pale-green color, and soft chew.',
+    pricePerKg: 265,
   },
   {
     id: 'golden-raisins',
@@ -117,6 +119,7 @@ export const PRODUCTS: ProductItem[] = [
     moisture: '12% – 14%',
     packOptions: ['15 kg Export Carton', '10 kg Bulk Pack', '5 kg Foodservice Bag', '500 g Pack'],
     gradeNotes: 'Plump amber-gold raisins prized by sweet marts, bakeries, and dry fruit gift packers for consistent sheen and sweetness.',
+    pricePerKg: 310,
   },
   {
     id: 'brown-raisins',
@@ -140,6 +143,7 @@ export const PRODUCTS: ProductItem[] = [
     moisture: '13% – 15%',
     packOptions: ['15 kg Master Carton', '10 kg Bulk Pack', '5 kg Sack', '1 kg Pouch'],
     gradeNotes: 'Naturally sun-cured brown kishmish with caramelized honey notes suited to traditional Indian mithai and everyday retail.',
+    pricePerKg: 195,
   },
   {
     id: 'black-raisins',
@@ -163,6 +167,7 @@ export const PRODUCTS: ProductItem[] = [
     moisture: '14% – 16%',
     packOptions: ['15 kg Master Carton', '10 kg Bulk Pack', '5 kg Bag', '1 kg Retail Pack'],
     gradeNotes: 'Deep-hued Kali Draksha harvested ripe and gently dried to retain rich antioxidants, glossy skin, and plump bite.',
+    pricePerKg: 240,
   },
   {
     id: 'mix-raisins',
@@ -186,6 +191,7 @@ export const PRODUCTS: ProductItem[] = [
     moisture: '13% – 15%',
     packOptions: ['15 kg Master Carton', '10 kg Bakery Blend', '5 kg Retail Bag', '1 kg Pouch'],
     gradeNotes: 'Balanced assortment of green, golden, brown, and black raisins prepared for trail mixes, granola, bakeries, and supermarkets.',
+    pricePerKg: 255,
   },
 ];
 

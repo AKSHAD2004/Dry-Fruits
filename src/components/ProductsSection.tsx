@@ -134,9 +134,16 @@ export function ProductsSection({
                   </div>
                 </div>
                 <footer className="px-6 pb-6 pt-3 flex items-center justify-between gap-3 border-t border-light-surface-container">
-                  <span className="font-mono text-xs font-medium text-light-on-surface-variant tabular-nums">
-                    {product.packSpec[lang]}
-                  </span>
+                  <div className="flex flex-col">
+                    {product.pricePerKg ? (
+                      <span className="font-mono text-sm font-semibold text-light-primary tabular-nums">
+                        ₹{product.pricePerKg.toLocaleString('en-IN')}/kg
+                      </span>
+                    ) : null}
+                    <span className="font-mono text-xs font-medium text-light-on-surface-variant tabular-nums">
+                      {product.packSpec[lang]}
+                    </span>
+                  </div>
                   <button
                     type="button"
                     onClick={() => onOpenQuote(product.name.en)}

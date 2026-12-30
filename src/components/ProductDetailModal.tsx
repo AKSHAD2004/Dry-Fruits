@@ -77,6 +77,16 @@ export function ProductDetailModal({
             </p>
 
             <dl className="grid grid-cols-1 gap-2 pt-2 border-t border-light-surface-container text-xs">
+              {product.pricePerKg ? (
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="font-label font-semibold text-light-on-surface-variant">
+                    Wholesale Price
+                  </dt>
+                  <dd className="font-mono font-semibold text-light-primary tabular-nums">
+                    ₹{product.pricePerKg.toLocaleString('en-IN')} / kg
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex items-center justify-between gap-4">
                 <dt className="font-label font-semibold text-light-on-surface-variant">
                   Origin
