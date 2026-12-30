@@ -2,6 +2,7 @@ import { GALLERY_ITEMS, PRODUCTS, REVIEWS } from '../data/balajiData';
 import type {
   EnquiryRow,
   GalleryRow,
+  OrderRow,
   ProductRow,
   ReviewRow,
 } from '../lib/supabase';
@@ -335,3 +336,62 @@ export const getDemoAuthorizedAdmins = () =>
   readSessionList('balaji_demo_authorized_admins', DEMO_AUTHORIZED_ADMINS);
 export const setDemoAuthorizedAdmins = (rows: AuthorizedAdminRow[]) =>
   writeSessionValue('balaji_demo_authorized_admins', rows);
+
+export const DEMO_ORDERS: OrderRow[] = [
+  {
+    id: 'demo-ord-1',
+    order_number: 'ORD-1042',
+    customer_name: 'Suresh Nair (Kerala Dry Fruits)',
+    phone: '+91 94470 77890',
+    city: 'Kochi, Kerala',
+    product: 'Black Raisins',
+    pack_size: '15 kg Master Carton',
+    boxes: 60,
+    rate_per_kg: 240,
+    total_amount: 216000,
+    status: 'Confirmed',
+    lr_number: '',
+    notes: 'Dispatch via VRL Logistics',
+    created_at: hoursAgo(10),
+    updated_at: hoursAgo(6),
+  },
+  {
+    id: 'demo-ord-2',
+    order_number: 'ORD-1041',
+    customer_name: 'Vikram Singh (NCR Traders)',
+    phone: '+91 98111 22987',
+    city: 'Delhi NCR',
+    product: 'Brown Raisin',
+    pack_size: '15 kg Master Carton',
+    boxes: 15,
+    rate_per_kg: 195,
+    total_amount: 43875,
+    status: 'Dispatched',
+    lr_number: 'VRL-992841',
+    notes: 'LR shared on WhatsApp',
+    created_at: hoursAgo(32),
+    updated_at: hoursAgo(18),
+  },
+  {
+    id: 'demo-ord-3',
+    order_number: 'ORD-1040',
+    customer_name: 'Anjali Mehta (Gujarat Foods)',
+    phone: '+91 98980 55123',
+    city: 'Ahmedabad, Gujarat',
+    product: 'Golden Raisins',
+    pack_size: '15 kg Export Carton',
+    boxes: 25,
+    rate_per_kg: 310,
+    total_amount: 116250,
+    status: 'Delivered',
+    lr_number: 'TCI-441209',
+    notes: 'Delivered & settled',
+    created_at: hoursAgo(96),
+    updated_at: hoursAgo(40),
+  },
+];
+
+export const getDemoOrders = () =>
+  readSessionList('balaji_demo_orders', DEMO_ORDERS);
+export const setDemoOrders = (rows: OrderRow[]) =>
+  writeSessionValue('balaji_demo_orders', rows);

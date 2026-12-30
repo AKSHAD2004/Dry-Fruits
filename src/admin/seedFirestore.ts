@@ -18,7 +18,7 @@ import {
   UI_COPY,
 } from '../data/balajiData';
 import { db } from '../lib/firebase';
-import { DEMO_ENQUIRIES, DEMO_RATES, DEMO_RATE_HISTORY } from './demoData';
+import { DEMO_ENQUIRIES, DEMO_ORDERS, DEMO_RATES, DEMO_RATE_HISTORY } from './demoData';
 
 export interface SeedResult {
   created: string[];
@@ -42,6 +42,7 @@ export async function getMissingCollections(): Promise<string[]> {
     'rate_history',
     'authorized_admins',
     'enquiries',
+    'orders',
     'activity_logs',
   ];
   const results = await Promise.all(
@@ -241,7 +242,35 @@ export async function seedAllFirestoreCollections(options: {
     skipped.push('enquiries');
   }
 
-  // 9. activity_logs
+  // 9. orders
+  if (await isCollectionEmpty('orders')) {
+    const batch = writeBatch(db);
+    DEMO_ORDERS.forEach((ord) => {
+      batch.set(doc(db!, 'orders', ord.id), {
+        order_number: ord.order_number,
+        customer_name: ord.customer_name,
+        phone: ord.phone,
+        city: ord.city,
+        product: ord.product,
+        pack_size: ord.pack_size,
+        boxes: ord.boxes,
+        rate_per_kg: ord.rate_per_kg,
+        total_amount: ord.total_amount,
+        status: ord.status,
+        lr_number: ord.lr_number,
+        notes: ord.notes,
+        created_at: ord.created_at,
+        updated_at: ord.updated_at,
+        server_created_at: serverTimestamp(),
+      });
+    });
+    await batch.commit();
+    created.push('orders');
+  } else {
+    skipped.push('orders');
+  }
+
+  // 10. activity_logs
   if (await isCollectionEmpty('activity_logs')) {
     await addDoc(collection(db, 'activity_logs'), {
       action: 'firestore_initialized',

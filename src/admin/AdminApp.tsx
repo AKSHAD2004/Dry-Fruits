@@ -10,6 +10,7 @@ import { EnquiriesPage } from './pages/EnquiriesPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { GalleryReviewsPage } from './pages/GalleryReviewsPage';
 import { LoginPage } from './pages/LoginPage';
+import { OrdersPage } from './pages/OrdersPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -33,6 +34,7 @@ export default function AdminApp() {
                     <Routes>
                       <Route index element={<DashboardPage />} />
                       <Route path="enquiries" element={<EnquiriesPage />} />
+                      <Route path="orders" element={<OrdersPage />} />
                       <Route path="products" element={<ProductsPage />} />
                       <Route path="rates" element={<WholesaleRatesPage />} />
                       <Route path="gallery-reviews" element={<GalleryReviewsPage />} />

@@ -9,6 +9,7 @@ import {
   MessageSquareText,
   Package,
   Settings,
+  ShoppingBag,
   Users,
 } from 'lucide-react';
 import { AppShell } from '@astryxdesign/core/AppShell';
@@ -28,6 +29,7 @@ import { getMissingCollections, seedAllFirestoreCollections } from '../seedFires
 const NAV_ITEMS = [
   { path: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/admin/enquiries', label: 'Enquiries', icon: MessageSquareText },
+  { path: '/admin/orders', label: 'Orders', icon: ShoppingBag },
   { path: '/admin/products', label: 'Products', icon: Package },
   { path: '/admin/rates', label: 'Wholesale Rates', icon: IndianRupee },
   { path: '/admin/gallery-reviews', label: 'Gallery & Reviews', icon: ImageIcon },

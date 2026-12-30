@@ -97,6 +97,11 @@ service cloud.firestore {
       allow read, update, delete: if isActiveAdmin();
     }
 
+    // Wholesale orders: active admins can read and manage orders
+    match /orders/{orderId} {
+      allow read, write: if isActiveAdmin();
+    }
+
     // Private wholesale rates & price history: admins only
     match /product_rates/{rateId} {
       allow read, write: if isActiveAdmin();

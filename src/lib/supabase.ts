@@ -60,6 +60,41 @@ export interface EnquiryRow {
   updated_at: string;
 }
 
+export type OrderStatus =
+  | 'Pending'
+  | 'Confirmed'
+  | 'Packed'
+  | 'Dispatched'
+  | 'Delivered'
+  | 'Cancelled';
+
+export const ORDER_STATUSES: OrderStatus[] = [
+  'Pending',
+  'Confirmed',
+  'Packed',
+  'Dispatched',
+  'Delivered',
+  'Cancelled',
+];
+
+export interface OrderRow {
+  id: string;
+  order_number: string;
+  customer_name: string;
+  phone: string;
+  city: string;
+  product: string;
+  pack_size: string;
+  boxes: number;
+  rate_per_kg: number;
+  total_amount: number;
+  status: OrderStatus;
+  lr_number: string;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export type StockStatus = 'in_stock' | 'low_stock' | 'out_of_stock';
 
 export interface ProductRow {

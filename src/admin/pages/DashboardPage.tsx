@@ -306,6 +306,12 @@ export function DashboardPage() {
 
       <Stack direction="horizontal" gap={2} wrap="wrap">
         <Button
+          label="Manage Orders"
+          variant="secondary"
+          size="sm"
+          onClick={() => navigate('/admin/orders')}
+        />
+        <Button
           label="Update Wholesale Rates"
           variant="secondary"
           size="sm"
