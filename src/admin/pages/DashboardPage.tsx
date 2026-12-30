@@ -81,6 +81,13 @@ export function DashboardPage() {
               }))
             );
           }
+          if (result.failed.length > 0) {
+            setError(
+              `Some collections could not be seeded: ${result.failed
+                .map((f) => `${f.collection} (${f.error})`)
+                .join('; ')}`
+            );
+          }
         } finally {
           setSeeding(false);
         }
@@ -118,6 +125,13 @@ export function DashboardPage() {
           ? `Created in Firestore: ${result.created.join(', ')}.`
           : 'All Firestore collections already exist.'
       );
+      if (result.failed.length > 0) {
+        setError(
+          `Some collections could not be seeded: ${result.failed
+            .map((f) => `${f.collection} (${f.error})`)
+            .join('; ')}`
+        );
+      }
       await loadDashboard();
     } catch (err) {
       setError(

@@ -23,6 +23,7 @@ import { DEMO_ENQUIRIES, DEMO_ORDERS, DEMO_RATES, DEMO_RATE_HISTORY } from './de
 export interface SeedResult {
   created: string[];
   skipped: string[];
+  failed: { collection: string; error: string }[];
 }
 
 async function isCollectionEmpty(name: string): Promise<boolean> {
@@ -73,7 +74,7 @@ export async function seedAllFirestoreCollections(options: {
 
   const created: string[] = [];
   const skipped: string[] = [];
-  const failed: string[] = [];
+  const failed: { collection: string; error: string }[] = [];
   const nowIso = new Date().toISOString();
 
   const runStep = async (name: string, fn: () => Promise<boolean>) => {
@@ -81,8 +82,11 @@ export async function seedAllFirestoreCollections(options: {
       const didCreate = await fn();
       if (didCreate) created.push(name);
       else skipped.push(name);
-    } catch {
-      failed.push(name);
+    } catch (err) {
+      failed.push({
+        collection: name,
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
   };
 
@@ -285,5 +289,5 @@ export async function seedAllFirestoreCollections(options: {
     return true;
   });
 
-  return { created, skipped };
+  return { created, skipped, failed };
 }
