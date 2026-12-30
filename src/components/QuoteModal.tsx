@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { CheckCircle2, MessageCircle, X } from 'lucide-react';
 import { InquiryRecord } from '../data/balajiData';
+import { submitEnquiryToFirestore } from '../lib/firebase';
 
 interface QuoteModalProps {
   isOpen: boolean;
@@ -26,12 +27,15 @@ export function QuoteModal({ isOpen, subject, onClose }: QuoteModalProps) {
   const [phone, setPhone] = useState('');
   const [boxes, setBoxes] = useState('15');
   const [city, setCity] = useState('');
+  const [companyWebsite, setCompanyWebsite] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<InquiryRecord | null>(null);
   const [recent, setRecent] = useState<InquiryRecord[]>([]);
 
   useEffect(() => {
     if (isOpen) {
       setSubmitted(null);
+      setFormError(null);
       setRecent(loadInquiries());
     }
   }, [isOpen, subject]);
@@ -49,36 +53,71 @@ export function QuoteModal({ isOpen, subject, onClose }: QuoteModalProps) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+
+    const cleanName = name.trim();
+    const cleanPhone = phone.trim();
+    const digitCount = cleanPhone.replace(/\D/g, '').length;
+    if (cleanName.length < 2) {
+      setFormError('Please enter your name or business name.');
+      return;
+    }
+    if (digitCount < 8) {
+      setFormError('Please enter a valid phone or WhatsApp number.');
+      return;
+    }
+
+    const cleanBoxes = Math.max(1, parseInt(boxes, 10) || 15);
+    const cleanCity = city.trim() || 'Solapur';
+
     const record: InquiryRecord = {
       id: `BM-${Date.now().toString().slice(-5)}`,
       product: subject,
-      name: name.trim(),
-      phone: phone.trim(),
-      boxes: boxes.trim() || '15',
-      city: city.trim() || 'Solapur',
+      name: cleanName,
+      phone: cleanPhone,
+      boxes: String(cleanBoxes),
+      city: cleanCity,
       createdAt: new Date().toLocaleDateString('en-IN', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
       }),
     };
-    const next = [record, ...loadInquiries()].slice(0, 5);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // ignore storage quota failures
-    }
+
+    // Open WhatsApp synchronously so browsers never block it as a popup
     const message = `Hello Balaji Mall, I would like a wholesale quote for: ${record.product}. Name/Business: ${record.name}. Phone: ${record.phone}. Qty: ${record.boxes} boxes (15 kg). City: ${record.city}.`;
     window.open(
       `https://wa.me/918446310771?text=${encodeURIComponent(message)}`,
       '_blank',
       'noopener,noreferrer'
     );
+
+    // Save locally as backup
+    const next = [record, ...loadInquiries()].slice(0, 5);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage quota failures
+    }
+
+    // Save live to Firestore (never blocks WhatsApp if it fails)
+    void submitEnquiryToFirestore({
+      product: subject,
+      name: cleanName,
+      phone: cleanPhone,
+      boxes: cleanBoxes,
+      city: cleanCity,
+      honeypot: companyWebsite,
+    }).catch(() => {
+      // WhatsApp already opened; ignore Firestore transient errors
+    });
+
     setRecent(next);
     setSubmitted(record);
     setName('');
     setPhone('');
     setCity('');
+    setCompanyWebsite('');
   };
 
   const whatsappText = encodeURIComponent(
@@ -155,6 +194,22 @@ export function QuoteModal({ isOpen, subject, onClose }: QuoteModalProps) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {/* Honeypot field for spam bots */}
+            <input
+              type="text"
+              name="company_website"
+              value={companyWebsite}
+              onChange={(e) => setCompanyWebsite(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+            />
+            {formError && (
+              <p role="alert" className="text-xs font-medium text-light-error bg-light-error-container px-3 py-2 rounded-lg">
+                {formError}
+              </p>
+            )}
             <div className="flex flex-col gap-1">
               <label
                 htmlFor="quote-product"

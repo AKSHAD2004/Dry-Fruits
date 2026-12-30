@@ -64,7 +64,7 @@ export function ReviewsSection({ lang }: ReviewsSectionProps) {
             <article
               key={`${page}-${review.id}`}
               style={{ animationDelay: `${idx * 70}ms` }}
-              className="animate-fade-up bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 shadow-sm flex flex-col justify-between gap-4 h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+              className="animate-fade-up bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 shadow-sm flex flex-col justify-between gap-4 h-full transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg hover:border-light-primary/35"
             >
               <div className="flex flex-col gap-3">
                 <header className="flex items-start justify-between gap-2">

@@ -1,0 +1,145 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isActiveAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admin_profiles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admin_profiles/$(request.auth.uid)).data.is_active == true;
+    }
+
+    function isOwner() {
+      return isActiveAdmin()
+        && get(/databases/$(database)/documents/admin_profiles/$(request.auth.uid)).data.role == 'owner';
+    }
+
+    function isAuthorizedAdminBootstrap() {
+      return isSignedIn() && (
+        request.auth.uid in ['pAJvK1oyJAdMwZjoxX7ypMo84hH3', 'pQ7tzOFHJMRBWeV3Pp3A3gp5gj93']
+        || request.auth.token.admin == true
+        || exists(/databases/$(database)/documents/authorized_admins/$(request.auth.uid))
+        || (
+          request.auth.token.email != null
+          && exists(/databases/$(database)/documents/authorized_admins/$(request.auth.token.email))
+        )
+      );
+    }
+
+    function isAllowedSelfCreateRole() {
+      return !('role' in request.resource.data)
+        || request.resource.data.role == 'staff'
+        || (
+          request.resource.data.role == 'owner'
+          && (
+            request.auth.uid in ['pAJvK1oyJAdMwZjoxX7ypMo84hH3', 'pQ7tzOFHJMRBWeV3Pp3A3gp5gj93']
+            || request.auth.token.admin == true
+            || (
+              exists(/databases/$(database)/documents/authorized_admins/$(request.auth.uid))
+              && get(/databases/$(database)/documents/authorized_admins/$(request.auth.uid)).data.role == 'owner'
+            )
+            || (
+              request.auth.token.email != null
+              && exists(/databases/$(database)/documents/authorized_admins/$(request.auth.token.email))
+              && get(/databases/$(database)/documents/authorized_admins/$(request.auth.token.email)).data.role == 'owner'
+            )
+          )
+        );
+    }
+
+    function isValidAdminProfileSelfCreate(userId) {
+      return request.auth.uid == userId
+        && request.resource.data.keys().hasAll(['uid', 'email', 'is_active', 'created_at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email is string
+        && (
+          request.auth.token.email == null
+          || request.resource.data.email == request.auth.token.email
+        )
+        && request.resource.data.is_active == true
+        && request.resource.data.created_at == request.time
+        && (
+          !('role' in request.resource.data)
+          || request.resource.data.role in ['owner', 'staff']
+        );
+    }
+
+    // Public website content
+    match /products/{productId} {
+      allow read: if resource.data.is_visible == true || isActiveAdmin();
+      allow write: if isActiveAdmin();
+    }
+
+    match /gallery_items/{itemId} {
+      allow read: if resource.data.is_visible == true || isActiveAdmin();
+      allow write: if isOwner();
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if (resource.data.is_approved == true && resource.data.is_visible == true) || isActiveAdmin();
+      allow write: if isOwner();
+    }
+
+    match /site_settings/{settingKey} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Website enquiries: public can create validated enquiries, only active admins can read/update/delete
+    match /enquiries/{enquiryId} {
+      allow create: if request.resource.data.name is string
+        && request.resource.data.name.size() > 1
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 8;
+      allow read, update, delete: if isActiveAdmin();
+    }
+
+    // Private wholesale rates & price history: admins only
+    match /product_rates/{rateId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /rate_history/{historyId} {
+      allow read, create: if isActiveAdmin();
+      allow update, delete: if false;
+    }
+
+    // Owner-managed allowlist for first-time admin profile initialization
+    match /authorized_admins/{identifier} {
+      allow read: if isOwner()
+        || (isSignedIn() && (request.auth.uid == identifier || request.auth.token.email == identifier));
+      allow write: if isOwner();
+    }
+
+    // Staff & Owner profiles
+    match /admin_profiles/{userId} {
+      allow read: if isActiveAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow create: if isOwner()
+        || (
+          isAuthorizedAdminBootstrap()
+          && isValidAdminProfileSelfCreate(userId)
+          && isAllowedSelfCreateRole()
+        );
+      allow update: if isOwner()
+        || (
+          isActiveAdmin()
+          && request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'full_name', 'updated_at'])
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.is_active == resource.data.is_active
+        );
+      allow delete: if isOwner();
+    }
+
+    // Activity audit log
+    match /activity_logs/{logId} {
+      allow read: if isOwner();
+      allow create: if isActiveAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

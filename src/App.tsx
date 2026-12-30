@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AboutSection } from './components/AboutSection';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { Footer } from './components/Footer';
@@ -16,9 +17,11 @@ import { QuoteModal } from './components/QuoteModal';
 import { ReviewsSection } from './components/ReviewsSection';
 import { Language, PolicyKey, ProductItem } from './data/balajiData';
 
+const AdminApp = lazy(() => import('./admin/AdminApp'));
+
 const SECTION_IDS = ['home', 'about', 'products', 'gallery', 'contact'];
 
-export default function App() {
+function PublicSite() {
   const [lang, setLang] = useState<Language>('en');
   const [activeSection, setActiveSection] = useState<string>('home');
   const [quoteSubject, setQuoteSubject] = useState<string | null>(null);
@@ -112,5 +115,29 @@ export default function App() {
 
       <FloatingWhatsApp />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center bg-[#f6f7f9] text-[#1c1e21] font-sans text-sm">
+                  Loading Balaji Mall Admin...
+                </div>
+              }
+            >
+              <AdminApp />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<PublicSite />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

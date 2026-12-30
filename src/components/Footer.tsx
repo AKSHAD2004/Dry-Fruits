@@ -1,4 +1,5 @@
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Lock, Mail, MapPin, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { CITIES, Language, PolicyKey, UI_COPY } from '../data/balajiData';
 
 interface FooterProps {
@@ -22,8 +23,8 @@ export function Footer({ lang, onOpenPolicy, onOpenQuote }: FooterProps) {
           {/* Column 1: Brand */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-full bg-light-primary flex items-center justify-center shrink-0">
-                <img src="/favicon.webp" alt="" className="w-9 h-9" />
+              <div className="w-10 h-10 rounded-full bg-[#2A1020] overflow-hidden flex items-center justify-center shrink-0 ring-1 ring-[#F2B63D]/40">
+                <img src="/logo.jpg" alt="Balaji Mall logo" className="w-full h-full object-cover scale-110" />
               </div>
               <span className="font-headline text-xl font-semibold">
                 Balaji Mall
@@ -167,7 +168,16 @@ export function Footer({ lang, onOpenPolicy, onOpenQuote }: FooterProps) {
 
         <div className="pt-6 border-t border-light-inverse-on-surface/20 flex flex-col sm:flex-row items-center justify-between gap-2 font-label text-xs font-medium text-light-inverse-on-surface/75">
           <span>{t.copyright}</span>
-          <span>{t.utilityShipping}</span>
+          <div className="flex items-center gap-4">
+            <span>{t.utilityShipping}</span>
+            <Link
+              to="/admin"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-inverse-on-surface/10 hover:bg-light-secondary-container hover:text-light-on-secondary-container transition-colors"
+            >
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              <span>Admin</span>
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

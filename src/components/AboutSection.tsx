@@ -17,7 +17,7 @@ export function AboutSection({ lang }: AboutSectionProps) {
           <Reveal from="left" className="lg:col-span-6 flex flex-col gap-4">
             <span
               role="status"
-              className="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container text-light-primary font-label text-xs font-semibold"
+              className="animate-badge-float self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container text-light-primary font-label text-xs font-semibold"
             >
               <span className="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true" />
               <span>{t.aboutBadge}</span>

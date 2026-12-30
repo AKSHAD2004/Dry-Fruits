@@ -84,11 +84,14 @@ export function ProductsSection({
         </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+        <div
+          key={filter}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch"
+        >
           {visibleProducts.map((product, idx) => (
-            <Reveal key={product.id} delayMs={idx * 90} from="zoom" className="flex">
+            <Reveal key={product.id} delayMs={idx * 80} from="zoom" className="flex">
               <article
-                className="w-full bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden shadow-sm flex flex-col justify-between transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-md hover:border-light-primary/35"
+                className="w-full bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden shadow-sm flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lg hover:border-light-primary/40"
               >
                 <div>
                   <button

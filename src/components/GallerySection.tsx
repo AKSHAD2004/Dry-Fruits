@@ -53,11 +53,11 @@ export function GallerySection({ lang }: GallerySectionProps) {
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {GALLERY_ITEMS.map((item, idx) => (
-            <Reveal key={item.id} delayMs={idx * 90} from="zoom" className="flex">
+            <Reveal key={item.id} delayMs={idx * 80} from="zoom" className="flex">
               <figure
-                className="w-full group rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest flex flex-col shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+                className="w-full group rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest flex flex-col shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg hover:border-light-primary/35"
               >
                 <button
                   type="button"

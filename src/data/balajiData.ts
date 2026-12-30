@@ -59,20 +59,13 @@ export interface InquiryRecord {
 }
 
 export const IMAGES = {
-  heroVineyard:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBjZwDWHmRZIDlVWYoVu6B72bmQfKHS0PjSw2bT2kXf1ykQ6dquYMb5e000zdOE3udYk_Xsf4xgMRhUVX3XduNnX_NZ2rf73QM04AbrZRDZ7pZptKOZxazjqtewrZcSZKrlHEOoMfNAw0g3NcQiG6Oo28sKvyNUh68PacHRSc-QF3LvBsAVwHmmQBjqzzT-WtNKQAoGGIahCcJxePIdMiEq4gXSCi51ZZ715x9tqsTSqAUM6pY8wcbvZY4BtGRmeg',
-  warehouse:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBqzVB4wgcEjng-cW0Gzn-FOMybRojKqd4Ln6WHIelQxUqOgei-0K9Ek_Bi2lWoNQuq_ZqrZGjLhspOc2obWEE9BJE2fOlrdPGb-zgbYFwqHcVq757-L1Ylvptj9IWe6-K4ozcblP-J6rtLi6rmWC3tva7qmVqt5ka0EbIHJ1AugD_Fj-Ql0dzleuvQaXI46uUy26xDVzFNz8cpHhdksqfVrAz5kCJxRfA_bODyK0QwjcScjVNdLVcLNL4-2XqLjEXodj8',
-  greenRaisins:
-    'https://lh3.googleusercontent.com/aida/ALJJyrAtvUKpyyJffM9sc-E2zk2c4rjHP0lBnrPrrfxqiddU7zNVJ3aOMFhcjbx0J8NlDHs9yfxl5mT0qAriRu1_eitGGqV4d8ZbW7Gq6_o_BbB9vjjW3mYXwEPXVQpHTBNHGfigPc_yg_lgikwDftPpPtc_j2eyeBaw3eVLfeHPu1eVQirB3zsL5CawT7iXqS3mrULfdKAgMrpdFU2-uOgKlBvqJ4hP9-wDU8c41ZjsgV1dnG-i0AhWgC1GTCCrG7So',
-  goldenRaisins:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBIOu5tnKO9gOSiv8T5BSzi-_ed62Zqag4LbbtDct5eNIia7EAli3aRY7rVqSf3Ir5ziF8vnEuLNI1Un6BeM_KKGz_lTmosp6yIHEdrVuSZWnoJKD2X4t-44vZhX9lM0WDX0Utf7bm6X7-Dx2t4HdEUu8MU_4eVxFEaD_IgEoS1kPkuSskQp7xxgPmSnme7p1UP2vazBSGgrgxm5D0BFAM0_S3TjK3pnT9zZllVl_cEPRSJ37RCI3kAhYh06xHnShs',
-  brownRaisins:
-    'https://lh3.googleusercontent.com/aida/ALJJyrA6C_pKhO-UTRAW8166pBxZin9tDxl1PbM6lx1FGZoiQ7zZ_bb9OwbFmYuaZ18ewMsep7w6IVV_oAS3YdLAMgpCSxJ-iJRqDL8MprH7vRs-wdpDxtQsKDOpJowuRappbIFFAW_Peq9sh2dCNp3qB9x2-zp9hOa3eNKWUtJyvE_pKukBl1fqLJdNyIWs8mKboP63yIa3imGWDjQB40wVTAoA7XjAVgA_Nkd4tSKfXjZLJ4wdS9dYeoNN8qXIAXqXJg',
-  blackRaisins:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCms5bGawhxFjmilVoDoPXEpNXNR3KyOB5SVkm9wuI7VNEkqsLTK1R4ap2LXgZ926xTayNbJtMynI7Oz8rzGtnyTfQ_RB0POs21DfLZeAp4ca8QMrX8c407iXjGtAHwD6fLPMR5RFC7H9YWVhs5Xx-dcyR36IkwnvFWfxDDQNgXLXHk5_8PUuubNCDBwM7iHa2_oTIwYtLteMFhsAy-1hZc57ohKFNelitbXQKYyc2HnSxSAVPfCDAmKZoPQjZ2TQ',
-  mixRaisins:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCsJqMsr1tG2HDYtmOndOV3uxb2wHJw24zv7DzCsncHqajGRyvFjOkRfU8qjKpXhEjFGDhdLiimn_2I53p-gkGcyfjzlb3GfVNQtvkjv7qKquuyYRakAEd_mKUzQzt0aKAiXFDysEjAt4U3OA7KsgNy2QNYVNmtqmNgDFpFCUeoH3-LM8v9AREGqddTJuKsMg6u-yGUkam2TmSHjJlecnTc31OYMzyl2RXk34PMFgeP36fvHPJ_WEDYCZR-yQ',
+  heroVineyard: '/img/mix.webp',
+  warehouse: '/img/mix.webp',
+  greenRaisins: '/img/green.webp',
+  goldenRaisins: '/img/golden.webp',
+  brownRaisins: '/img/brown.webp',
+  blackRaisins: '/img/black.webp',
+  mixRaisins: '/img/mix.webp',
   founder:
     'https://lh3.googleusercontent.com/aida/ALJJyrC6T65R7UpDbBUeH1qBuNzSmyeppTShRkdqMHJM6gMj-8052ntyJ6i7Ye8fMeAuM3IYWb_vMvYchBQ0sYhIkGWQzJK8FS4qAZabKlK7koO-JDMTy1SsxlviANQ2p7QZvIDXvX_Blrx_vSH2o4sQ_Lw3thTIyZLv-lul82IfSyc2Bc9UEO2FFjFYpV84kU262phvbk42Xb6kibG-BuTaUb3x99ZlyPhxZ2CukrCMQqfdRk5jEP07lIZhkUjbV-dUjoYf',
 };

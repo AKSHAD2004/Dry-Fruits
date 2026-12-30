@@ -1,0 +1,10 @@
+/* Loaded only inside the lazy-loaded /admin bundle so public site styles stay untouched */
+@import "@astryxdesign/core/astryx.css";
+
+.admin-root {
+  color-scheme: light;
+  min-height: 100dvh;
+  background-color: #f6f7f9;
+  color: #1c1e21;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}

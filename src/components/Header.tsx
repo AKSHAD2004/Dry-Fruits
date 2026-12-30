@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BadgeCheck,
   Menu,
@@ -29,7 +29,19 @@ export function Header({
   onOpenQuote,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrollRatio, setScrollRatio] = useState(0);
   const t = UI_COPY[lang];
+
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      setScrollRatio(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const navItems = [
     { id: 'home', href: '#home', label: t.nav.home },
@@ -94,8 +106,8 @@ export function Header({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
           {/* Brand Mark */}
           <a href="#home" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
-              <img src="/favicon.webp" alt="" className="w-9 h-9" />
+            <div className="w-11 h-11 rounded-full bg-[#2A1020] overflow-hidden flex items-center justify-center shrink-0 ring-1 ring-[#F2B63D]/40 transition-transform duration-150 group-hover:scale-105">
+              <img src="/logo.jpg" alt="Balaji Mall logo" className="w-full h-full object-cover scale-110" />
             </div>
             <div className="flex flex-col">
               <span className="font-headline text-xl font-semibold text-light-on-surface leading-tight whitespace-nowrap">
@@ -192,7 +204,11 @@ export function Header({
             </nav>
           </div>
         )}
-        <div className="scroll-progress" aria-hidden="true" />
+        <div
+          className="scroll-progress"
+          style={{ transform: `scaleX(${scrollRatio})` }}
+          aria-hidden="true"
+        />
       </header>
     </>
   );
