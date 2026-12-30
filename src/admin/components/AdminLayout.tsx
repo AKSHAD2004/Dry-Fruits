@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ExternalLink,
@@ -23,6 +23,7 @@ import { Stack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TopNav, TopNavHeading } from '@astryxdesign/core/TopNav';
 import { useAuth } from '../AuthContext';
+import { getMissingCollections, seedAllFirestoreCollections } from '../seedFirestore';
 
 const NAV_ITEMS = [
   { path: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -35,9 +36,31 @@ const NAV_ITEMS = [
 ];
 
 export function AdminLayout({ children }: { children: ReactNode }) {
-  const { adminProfile, signOut } = useAuth();
+  const { adminProfile, isDemoSession, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const seededRef = useRef(false);
+
+  useEffect(() => {
+    if (isDemoSession || adminProfile?.role !== 'owner' || seededRef.current) {
+      return;
+    }
+    seededRef.current = true;
+    void (async () => {
+      try {
+        const missing = await getMissingCollections();
+        if (missing.length > 0) {
+          await seedAllFirestoreCollections({
+            adminEmail: adminProfile.email,
+            adminName: adminProfile.full_name,
+            adminUid: adminProfile.uid,
+          });
+        }
+      } catch {
+        // DashboardPage handles displaying any permission/network error
+      }
+    })();
+  }, [isDemoSession, adminProfile?.role, adminProfile?.email, adminProfile?.full_name, adminProfile?.uid]);
 
   const handleLogout = async () => {
     await signOut();

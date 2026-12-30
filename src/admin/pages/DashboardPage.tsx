@@ -100,7 +100,7 @@ export function DashboardPage() {
 
   useEffect(() => {
     void loadDashboard();
-  }, [isDemoSession]);
+  }, [isDemoSession, adminProfile?.role, adminProfile?.uid]);
 
   const handleSeedCollections = async () => {
     setSeeding(true);
