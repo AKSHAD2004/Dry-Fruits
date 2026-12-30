@@ -172,6 +172,14 @@ export function DashboardPage() {
         <Banner status="error" title="Could not load dashboard" description={error} />
       )}
 
+      {isDemoSession && (
+        <Banner
+          status="warning"
+          title="Demo Admin Mode (Local Data Only)"
+          description="You are currently signed in with Demo Admin, which stores data only in your browser. Log out and sign in with your Firebase owner account (akshad@gmail.com) to sync live data to Firestore."
+        />
+      )}
+
       {seedMessage && (
         <Banner
           status="success"

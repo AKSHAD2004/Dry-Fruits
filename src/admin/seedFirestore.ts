@@ -73,11 +73,23 @@ export async function seedAllFirestoreCollections(options: {
 
   const created: string[] = [];
   const skipped: string[] = [];
+  const failed: string[] = [];
   const nowIso = new Date().toISOString();
 
+  const runStep = async (name: string, fn: () => Promise<boolean>) => {
+    try {
+      const didCreate = await fn();
+      if (didCreate) created.push(name);
+      else skipped.push(name);
+    } catch {
+      failed.push(name);
+    }
+  };
+
   // 1. products
-  if (await isCollectionEmpty('products')) {
-    const batch = writeBatch(db);
+  await runStep('products', async () => {
+    if (!(await isCollectionEmpty('products'))) return false;
+    const batch = writeBatch(db!);
     PRODUCTS.forEach((p, idx) => {
       batch.set(doc(db!, 'products', p.id), {
         category: p.category,
@@ -100,14 +112,13 @@ export async function seedAllFirestoreCollections(options: {
       });
     });
     await batch.commit();
-    created.push('products');
-  } else {
-    skipped.push('products');
-  }
+    return true;
+  });
 
   // 2. gallery_items
-  if (await isCollectionEmpty('gallery_items')) {
-    const batch = writeBatch(db);
+  await runStep('gallery_items', async () => {
+    if (!(await isCollectionEmpty('gallery_items'))) return false;
+    const batch = writeBatch(db!);
     GALLERY_ITEMS.forEach((g, idx) => {
       batch.set(doc(db!, 'gallery_items', g.id), {
         label: g.label,
@@ -119,14 +130,13 @@ export async function seedAllFirestoreCollections(options: {
       });
     });
     await batch.commit();
-    created.push('gallery_items');
-  } else {
-    skipped.push('gallery_items');
-  }
+    return true;
+  });
 
   // 3. reviews
-  if (await isCollectionEmpty('reviews')) {
-    const batch = writeBatch(db);
+  await runStep('reviews', async () => {
+    if (!(await isCollectionEmpty('reviews'))) return false;
+    const batch = writeBatch(db!);
     REVIEWS.forEach((r, idx) => {
       batch.set(doc(db!, 'reviews', r.id), {
         name: r.name,
@@ -138,15 +148,14 @@ export async function seedAllFirestoreCollections(options: {
       });
     });
     await batch.commit();
-    created.push('reviews');
-  } else {
-    skipped.push('reviews');
-  }
+    return true;
+  });
 
   // 4. site_settings
-  const settingsRef = doc(db, 'site_settings', 'general');
-  const settingsSnap = await getDoc(settingsRef);
-  if (!settingsSnap.exists()) {
+  await runStep('site_settings', async () => {
+    const settingsRef = doc(db!, 'site_settings', 'general');
+    const settingsSnap = await getDoc(settingsRef);
+    if (settingsSnap.exists()) return false;
     await setDoc(settingsRef, {
       phones: ['+91 84463 10771', '+91 84463 09771', '+91 96073 10771'],
       whatsappNumber: '918446310771',
@@ -161,14 +170,13 @@ export async function seedAllFirestoreCollections(options: {
       founderP1: UI_COPY.en.founderP1,
       updated_at: nowIso,
     });
-    created.push('site_settings');
-  } else {
-    skipped.push('site_settings');
-  }
+    return true;
+  });
 
   // 5. product_rates
-  if (await isCollectionEmpty('product_rates')) {
-    const batch = writeBatch(db);
+  await runStep('product_rates', async () => {
+    if (!(await isCollectionEmpty('product_rates'))) return false;
+    const batch = writeBatch(db!);
     DEMO_RATES.forEach((rate) => {
       batch.set(doc(db!, 'product_rates', rate.id), {
         product_name: rate.product_name,
@@ -181,14 +189,13 @@ export async function seedAllFirestoreCollections(options: {
       });
     });
     await batch.commit();
-    created.push('product_rates');
-  } else {
-    skipped.push('product_rates');
-  }
+    return true;
+  });
 
   // 6. rate_history
-  if (await isCollectionEmpty('rate_history')) {
-    const batch = writeBatch(db);
+  await runStep('rate_history', async () => {
+    if (!(await isCollectionEmpty('rate_history'))) return false;
+    const batch = writeBatch(db!);
     DEMO_RATE_HISTORY.forEach((entry) => {
       batch.set(doc(db!, 'rate_history', entry.id), {
         product_name: entry.product_name,
@@ -199,28 +206,26 @@ export async function seedAllFirestoreCollections(options: {
       });
     });
     await batch.commit();
-    created.push('rate_history');
-  } else {
-    skipped.push('rate_history');
-  }
+    return true;
+  });
 
   // 7. authorized_admins
-  if (await isCollectionEmpty('authorized_admins')) {
+  await runStep('authorized_admins', async () => {
+    if (!(await isCollectionEmpty('authorized_admins'))) return false;
     const identifier = options.adminEmail || options.adminUid || 'owner@balajimall';
-    await setDoc(doc(db, 'authorized_admins', identifier), {
+    await setDoc(doc(db!, 'authorized_admins', identifier), {
       email: options.adminEmail || identifier,
       role: 'owner',
       added_at: nowIso,
       added_by: options.adminUid || 'system',
     });
-    created.push('authorized_admins');
-  } else {
-    skipped.push('authorized_admins');
-  }
+    return true;
+  });
 
-  // 8. enquiries (seed demo enquiries so collection is visible in Console)
-  if (await isCollectionEmpty('enquiries')) {
-    const batch = writeBatch(db);
+  // 8. enquiries
+  await runStep('enquiries', async () => {
+    if (!(await isCollectionEmpty('enquiries'))) return false;
+    const batch = writeBatch(db!);
     DEMO_ENQUIRIES.forEach((enq) => {
       batch.set(doc(db!, 'enquiries', enq.id), {
         reference_code: enq.reference_code,
@@ -237,14 +242,13 @@ export async function seedAllFirestoreCollections(options: {
       });
     });
     await batch.commit();
-    created.push('enquiries');
-  } else {
-    skipped.push('enquiries');
-  }
+    return true;
+  });
 
   // 9. orders
-  if (await isCollectionEmpty('orders')) {
-    const batch = writeBatch(db);
+  await runStep('orders', async () => {
+    if (!(await isCollectionEmpty('orders'))) return false;
+    const batch = writeBatch(db!);
     DEMO_ORDERS.forEach((ord) => {
       batch.set(doc(db!, 'orders', ord.id), {
         order_number: ord.order_number,
@@ -265,24 +269,21 @@ export async function seedAllFirestoreCollections(options: {
       });
     });
     await batch.commit();
-    created.push('orders');
-  } else {
-    skipped.push('orders');
-  }
+    return true;
+  });
 
   // 10. activity_logs
-  if (await isCollectionEmpty('activity_logs')) {
-    await addDoc(collection(db, 'activity_logs'), {
+  await runStep('activity_logs', async () => {
+    if (!(await isCollectionEmpty('activity_logs'))) return false;
+    await addDoc(collection(db!, 'activity_logs'), {
       action: 'firestore_initialized',
       details: `Initialized collections: ${created.join(', ') || 'verified all'}`,
       actor_email: options.adminEmail || 'owner',
       actor_uid: options.adminUid || '',
       created_at: nowIso,
     });
-    created.push('activity_logs');
-  } else {
-    skipped.push('activity_logs');
-  }
+    return true;
+  });
 
   return { created, skipped };
 }
