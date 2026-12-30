@@ -1,14 +1,18 @@
 import { ShieldCheck } from 'lucide-react';
 import { IMAGES, Language, UI_COPY } from '../data/balajiData';
+import type { SiteGeneralSettings } from '../hooks/useSiteContent';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 
 interface FounderSectionProps {
   lang: Language;
+  settings?: SiteGeneralSettings;
 }
 
-export function FounderSection({ lang }: FounderSectionProps) {
+export function FounderSection({ lang, settings }: FounderSectionProps) {
   const t = UI_COPY[lang];
+  const founderName = settings?.founderName || 'Tukaram Survase';
+  const founderBio = lang === 'en' && settings?.founderP1 ? settings.founderP1 : t.founderP1;
 
   return (
     <section className="py-12 md:py-16 bg-orchard">
@@ -36,10 +40,10 @@ export function FounderSection({ lang }: FounderSectionProps) {
               </span>
             </div>
             <h2 className="font-display text-[28px] leading-[34px] md:text-[40px] md:leading-[46px] font-semibold tracking-[-0.012em] text-light-on-surface">
-              Tukaram Survase
+              {founderName}
             </h2>
             <p className="font-body text-base leading-[26px] text-light-on-surface-variant text-pretty">
-              {t.founderP1}
+              {founderBio}
             </p>
             <p className="font-body text-sm leading-[22px] text-light-on-surface-variant text-pretty">
               {t.founderP2}

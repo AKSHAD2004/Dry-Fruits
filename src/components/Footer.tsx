@@ -1,17 +1,23 @@
 import { Lock, Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CITIES, Language, PolicyKey, UI_COPY } from '../data/balajiData';
+import type { SiteGeneralSettings } from '../hooks/useSiteContent';
 
 interface FooterProps {
   lang: Language;
+  settings?: SiteGeneralSettings;
   onOpenPolicy: (key: PolicyKey) => void;
   onOpenQuote: (subject: string) => void;
 }
 
 const POLICY_KEYS: PolicyKey[] = ['shipping', 'privacy', 'returns', 'terms'];
 
-export function Footer({ lang, onOpenPolicy, onOpenQuote }: FooterProps) {
+export function Footer({ lang, settings, onOpenPolicy, onOpenQuote }: FooterProps) {
   const t = UI_COPY[lang];
+  const phones = settings?.phones || ['+91 84463 10771', '+91 84463 09771', '+91 96073 10771'];
+  const email = settings?.email || 'balajimall016@gmail.com';
+  const address = settings?.address || 'Om Garjana Chowk, Saiful, Solapur, Maharashtra 413004';
+  const cities = settings?.cities || CITIES;
 
   return (
     <footer
@@ -99,24 +105,15 @@ export function Footer({ lang, onOpenPolicy, onOpenQuote }: FooterProps) {
                   aria-hidden="true"
                 />
                 <div className="flex flex-col font-mono text-xs font-medium tabular-nums gap-0.5">
-                  <a
-                    href="tel:+918446310771"
-                    className="hover:text-light-secondary-container transition-colors"
-                  >
-                    +91 84463 10771
-                  </a>
-                  <a
-                    href="tel:+918446309771"
-                    className="hover:text-light-secondary-container transition-colors"
-                  >
-                    +91 84463 09771
-                  </a>
-                  <a
-                    href="tel:+919607310771"
-                    className="hover:text-light-secondary-container transition-colors"
-                  >
-                    +91 96073 10771
-                  </a>
+                  {phones.map((phone) => (
+                    <a
+                      key={phone}
+                      href={`tel:${phone.replace(/[^\d+]/g, '')}`}
+                      className="hover:text-light-secondary-container transition-colors"
+                    >
+                      {phone}
+                    </a>
+                  ))}
                 </div>
               </div>
               <div className="flex items-center gap-2.5">
@@ -125,10 +122,10 @@ export function Footer({ lang, onOpenPolicy, onOpenQuote }: FooterProps) {
                   aria-hidden="true"
                 />
                 <a
-                  href="mailto:balajimall016@gmail.com"
+                  href={`mailto:${email}`}
                   className="hover:text-light-secondary-container transition-colors break-all"
                 >
-                  balajimall016@gmail.com
+                  {email}
                 </a>
               </div>
               <div className="flex items-start gap-2.5">
@@ -136,7 +133,7 @@ export function Footer({ lang, onOpenPolicy, onOpenQuote }: FooterProps) {
                   className="h-4 w-4 text-light-secondary-container shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
-                <span>Om Garjana Chowk, Saiful, Solapur, Maharashtra 413004</span>
+                <span>{address}</span>
               </div>
             </div>
           </div>
@@ -150,7 +147,7 @@ export function Footer({ lang, onOpenPolicy, onOpenQuote }: FooterProps) {
               {t.footerCitiesSub}
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {CITIES.map((city) => (
+              {cities.map((city) => (
                 <button
                   key={city}
                   type="button"

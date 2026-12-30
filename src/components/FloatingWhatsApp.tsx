@@ -1,6 +1,7 @@
 import { MessageCircle } from 'lucide-react';
 
-export function FloatingWhatsApp() {
+export function FloatingWhatsApp({ whatsappNumber = '918446310771' }: { whatsappNumber?: string }) {
+  const cleanNumber = whatsappNumber.replace(/[^\d]/g, '') || '918446310771';
   const message = encodeURIComponent(
     'Hello Balaji Mall, I would like to enquire about wholesale raisin varieties and rates.'
   );
@@ -12,7 +13,7 @@ export function FloatingWhatsApp() {
         aria-hidden="true"
       />
       <a
-        href={`https://wa.me/918446310771?text=${message}`}
+        href={`https://wa.me/${cleanNumber}?text=${message}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp for wholesale raisin quotes"

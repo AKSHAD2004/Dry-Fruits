@@ -33,7 +33,7 @@ function PublicSite() {
 
   const [showIntro, setShowIntro] = useState(shouldPlayIntro);
   const finishIntro = useCallback(() => setShowIntro(false), []);
-  const { products, gallery, reviews } = useSiteContent();
+  const { products, gallery, reviews, settings } = useSiteContent();
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -90,11 +90,12 @@ function PublicSite() {
         <MetricsBanner lang={lang} />
         <GallerySection lang={lang} items={gallery} />
         <ReviewsSection lang={lang} reviews={reviews} />
-        <FounderSection lang={lang} />
+        <FounderSection lang={lang} settings={settings} />
       </main>
 
       <Footer
         lang={lang}
+        settings={settings}
         onOpenPolicy={setActivePolicy}
         onOpenQuote={setQuoteSubject}
       />
@@ -117,7 +118,7 @@ function PublicSite() {
         onClose={() => setActivePolicy(null)}
       />
 
-      <FloatingWhatsApp />
+      <FloatingWhatsApp whatsappNumber={settings.whatsappNumber} />
     </div>
   );
 }
