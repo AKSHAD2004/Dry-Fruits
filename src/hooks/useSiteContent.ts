@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
+import { collection, doc, onSnapshot } from 'firebase/firestore';
 import {
   CITIES,
   GALLERY_ITEMS,
@@ -100,104 +100,112 @@ export function useSiteContent(): LiveSiteContent {
   useEffect(() => {
     if (!isFirebaseConfigured || !db) return;
 
-    let cancelled = false;
+    const unsubProducts = onSnapshot(
+      collection(db, 'products'),
+      (snap) => {
+        const visible = snap.docs
+          .map((d) => ({ id: d.id, data: d.data() }))
+          .filter(({ data }) => data.is_visible === true)
+          .sort(
+            (a, b) =>
+              (Number(a.data.sort_order) || 0) - (Number(b.data.sort_order) || 0)
+          )
+          .map(({ id, data }) => mapProductDoc(id, data));
+        setContent((prev) => ({
+          ...prev,
+          products: visible.length > 0 ? visible : PRODUCTS,
+          loadedFromDb: prev.loadedFromDb || visible.length > 0,
+        }));
+      },
+      () => {}
+    );
 
-    async function fetchLive() {
-      if (!db) return;
-      try {
-        const [prodSnap, galSnap, revSnap, settingsSnap] = await Promise.all([
-          getDocs(collection(db, 'products')).catch(() => null),
-          getDocs(collection(db, 'gallery_items')).catch(() => null),
-          getDocs(collection(db, 'reviews')).catch(() => null),
-          getDoc(doc(db, 'site_settings', 'general')).catch(() => null),
-        ]);
+    const unsubGallery = onSnapshot(
+      collection(db, 'gallery_items'),
+      (snap) => {
+        const visible = snap.docs
+          .map((d) => ({ id: d.id, data: d.data() }))
+          .filter(({ data }) => data.is_visible === true)
+          .sort(
+            (a, b) =>
+              (Number(a.data.sort_order) || 0) - (Number(b.data.sort_order) || 0)
+          )
+          .map(({ id, data }) => mapGalleryDoc(id, data));
+        setContent((prev) => ({
+          ...prev,
+          gallery: visible.length > 0 ? visible : GALLERY_ITEMS,
+          loadedFromDb: prev.loadedFromDb || visible.length > 0,
+        }));
+      },
+      () => {}
+    );
 
-        if (cancelled) return;
+    const unsubReviews = onSnapshot(
+      collection(db, 'reviews'),
+      (snap) => {
+        const visible = snap.docs
+          .map((d) => ({ id: d.id, data: d.data() }))
+          .filter(
+            ({ data }) => data.is_approved === true && data.is_visible === true
+          )
+          .sort(
+            (a, b) =>
+              (Number(a.data.sort_order) || 0) - (Number(b.data.sort_order) || 0)
+          )
+          .map(({ id, data }) => mapReviewDoc(id, data));
+        setContent((prev) => ({
+          ...prev,
+          reviews: visible.length > 0 ? visible : REVIEWS,
+          loadedFromDb: prev.loadedFromDb || visible.length > 0,
+        }));
+      },
+      () => {}
+    );
 
-        const visibleProducts = prodSnap
-          ? prodSnap.docs
-              .map((docSnap) => ({ id: docSnap.id, data: docSnap.data() }))
-              .filter(({ data }) => data.is_visible === true)
-              .sort(
-                (a, b) =>
-                  (Number(a.data.sort_order) || 0) -
-                  (Number(b.data.sort_order) || 0)
-              )
-              .map(({ id, data }) => mapProductDoc(id, data))
-          : [];
-
-        const visibleGallery = galSnap
-          ? galSnap.docs
-              .map((docSnap) => ({ id: docSnap.id, data: docSnap.data() }))
-              .filter(({ data }) => data.is_visible === true)
-              .sort(
-                (a, b) =>
-                  (Number(a.data.sort_order) || 0) -
-                  (Number(b.data.sort_order) || 0)
-              )
-              .map(({ id, data }) => mapGalleryDoc(id, data))
-          : [];
-
-        const visibleReviews = revSnap
-          ? revSnap.docs
-              .map((docSnap) => ({ id: docSnap.id, data: docSnap.data() }))
-              .filter(
-                ({ data }) => data.is_approved === true && data.is_visible === true
-              )
-              .sort(
-                (a, b) =>
-                  (Number(a.data.sort_order) || 0) -
-                  (Number(b.data.sort_order) || 0)
-              )
-              .map(({ id, data }) => mapReviewDoc(id, data))
-          : [];
-
-        const settingsData = settingsSnap?.exists() ? settingsSnap.data() : null;
-        const mergedSettings: SiteGeneralSettings = settingsData
-          ? {
-              phones: Array.isArray(settingsData.phones) && settingsData.phones.length > 0
-                ? (settingsData.phones as string[])
-                : DEFAULT_SITE_SETTINGS.phones,
-              whatsappNumber: String(
-                settingsData.whatsappNumber || DEFAULT_SITE_SETTINGS.whatsappNumber
-              ),
-              email: String(settingsData.email || DEFAULT_SITE_SETTINGS.email),
-              address: String(settingsData.address || DEFAULT_SITE_SETTINGS.address),
-              cities: Array.isArray(settingsData.cities) && settingsData.cities.length > 0
-                ? (settingsData.cities as string[])
-                : DEFAULT_SITE_SETTINGS.cities,
-              heroTitle: String(settingsData.heroTitle || DEFAULT_SITE_SETTINGS.heroTitle),
-              heroSubtitle: String(
-                settingsData.heroSubtitle || DEFAULT_SITE_SETTINGS.heroSubtitle
-              ),
-              aboutTitle: String(settingsData.aboutTitle || DEFAULT_SITE_SETTINGS.aboutTitle),
-              aboutP1: String(settingsData.aboutP1 || DEFAULT_SITE_SETTINGS.aboutP1),
-              founderName: String(
-                settingsData.founderName || DEFAULT_SITE_SETTINGS.founderName
-              ),
-              founderP1: String(settingsData.founderP1 || DEFAULT_SITE_SETTINGS.founderP1),
-            }
-          : DEFAULT_SITE_SETTINGS;
-
-        setContent({
-          products: visibleProducts.length > 0 ? visibleProducts : PRODUCTS,
-          gallery: visibleGallery.length > 0 ? visibleGallery : GALLERY_ITEMS,
-          reviews: visibleReviews.length > 0 ? visibleReviews : REVIEWS,
+    const unsubSettings = onSnapshot(
+      doc(db, 'site_settings', 'general'),
+      (snap) => {
+        if (!snap.exists()) return;
+        const settingsData = snap.data();
+        const mergedSettings: SiteGeneralSettings = {
+          phones:
+            Array.isArray(settingsData.phones) && settingsData.phones.length > 0
+              ? (settingsData.phones as string[])
+              : DEFAULT_SITE_SETTINGS.phones,
+          whatsappNumber: String(
+            settingsData.whatsappNumber || DEFAULT_SITE_SETTINGS.whatsappNumber
+          ),
+          email: String(settingsData.email || DEFAULT_SITE_SETTINGS.email),
+          address: String(settingsData.address || DEFAULT_SITE_SETTINGS.address),
+          cities:
+            Array.isArray(settingsData.cities) && settingsData.cities.length > 0
+              ? (settingsData.cities as string[])
+              : DEFAULT_SITE_SETTINGS.cities,
+          heroTitle: String(settingsData.heroTitle || DEFAULT_SITE_SETTINGS.heroTitle),
+          heroSubtitle: String(
+            settingsData.heroSubtitle || DEFAULT_SITE_SETTINGS.heroSubtitle
+          ),
+          aboutTitle: String(settingsData.aboutTitle || DEFAULT_SITE_SETTINGS.aboutTitle),
+          aboutP1: String(settingsData.aboutP1 || DEFAULT_SITE_SETTINGS.aboutP1),
+          founderName: String(
+            settingsData.founderName || DEFAULT_SITE_SETTINGS.founderName
+          ),
+          founderP1: String(settingsData.founderP1 || DEFAULT_SITE_SETTINGS.founderP1),
+        };
+        setContent((prev) => ({
+          ...prev,
           settings: mergedSettings,
-          loadedFromDb:
-            visibleProducts.length > 0 ||
-            visibleGallery.length > 0 ||
-            visibleReviews.length > 0 ||
-            Boolean(settingsData),
-        });
-      } catch {
-        // Fallback to balajiData.ts silently
-      }
-    }
+          loadedFromDb: true,
+        }));
+      },
+      () => {}
+    );
 
-    void fetchLive();
     return () => {
-      cancelled = true;
+      unsubProducts();
+      unsubGallery();
+      unsubReviews();
+      unsubSettings();
     };
   }, []);
 
