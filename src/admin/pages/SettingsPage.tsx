@@ -1,6 +1,6 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { KeyRound, Save } from 'lucide-react';
+import { KeyRound, Save, Upload } from 'lucide-react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
@@ -9,8 +9,8 @@ import { Spinner } from '@astryxdesign/core/Spinner';
 import { Stack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { UI_COPY } from '../../data/balajiData';
-import { db } from '../../lib/firebase';
+import { IMAGES, UI_COPY } from '../../data/balajiData';
+import { db, uploadSiteMedia } from '../../lib/firebase';
 import { useAuth } from '../AuthContext';
 import { getDemoSettings, setDemoSettings } from '../demoData';
 
@@ -35,7 +35,12 @@ export function SettingsPage() {
   const [aboutTitle, setAboutTitle] = useState(UI_COPY.en.aboutTitle);
   const [aboutP1, setAboutP1] = useState(UI_COPY.en.aboutP1);
   const [founderName, setFounderName] = useState('Tukaram Survase');
+  const [founderBadge, setFounderBadge] = useState(UI_COPY.en.founderBadge);
+  const [trustedSeal, setTrustedSeal] = useState(UI_COPY.en.trustedSeal);
   const [founderP1, setFounderP1] = useState(UI_COPY.en.founderP1);
+  const [founderP2, setFounderP2] = useState(UI_COPY.en.founderP2);
+  const [founderImageUrl, setFounderImageUrl] = useState(IMAGES.founder);
+  const [uploadingFounder, setUploadingFounder] = useState(false);
 
   useEffect(() => {
     if (isDemoSession) {
@@ -72,7 +77,11 @@ export function SettingsPage() {
           if (d.aboutTitle) setAboutTitle(d.aboutTitle);
           if (d.aboutP1) setAboutP1(d.aboutP1);
           if (d.founderName) setFounderName(d.founderName);
+          if (d.founderBadge) setFounderBadge(d.founderBadge);
+          if (d.trustedSeal) setTrustedSeal(d.trustedSeal);
           if (d.founderP1) setFounderP1(d.founderP1);
+          if (d.founderP2) setFounderP2(d.founderP2);
+          if (d.founderImageUrl) setFounderImageUrl(d.founderImageUrl);
         }
       })
       .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load settings.'))
@@ -115,7 +124,11 @@ export function SettingsPage() {
           aboutTitle: aboutTitle.trim(),
           aboutP1: aboutP1.trim(),
           founderName: founderName.trim(),
+          founderBadge: founderBadge.trim(),
+          trustedSeal: trustedSeal.trim(),
           founderP1: founderP1.trim(),
+          founderP2: founderP2.trim(),
+          founderImageUrl: founderImageUrl.trim(),
           updated_at: new Date().toISOString(),
         },
         { merge: true }
@@ -159,6 +172,22 @@ export function SettingsPage() {
         ? 'Login email & password updated for this demo session.'
         : 'Login email & password updated.'
     );
+  };
+
+  const handleFounderImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingFounder(true);
+    setError(null);
+    try {
+      const url = await uploadSiteMedia(file, 'site');
+      setFounderImageUrl(url);
+      setSuccess('Founder photo uploaded. Click "Save Website Settings" to publish.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Founder photo upload failed.');
+    } finally {
+      setUploadingFounder(false);
+    }
   };
 
   if (loading) {
@@ -258,8 +287,27 @@ export function SettingsPage() {
           <Card padding={5}>
             <Stack gap={4}>
               <Heading level={3}>Founder Details</Heading>
-              <TextInput label="Founder Name" value={founderName} onChange={setFounderName} width={300} />
-              <TextInput label="Founder Bio" value={founderP1} onChange={setFounderP1} width="100%" />
+              <Stack direction="horizontal" gap={3} wrap="wrap">
+                <TextInput label="Founder Name" value={founderName} onChange={setFounderName} width={260} />
+                <TextInput label="Founder Badge" value={founderBadge} onChange={setFounderBadge} width={220} />
+                <TextInput label="Trust Seal Label" value={trustedSeal} onChange={setTrustedSeal} width={200} />
+              </Stack>
+              <Stack direction="horizontal" gap={3} wrap="wrap" vAlign="end">
+                <TextInput label="Founder Photo URL" value={founderImageUrl} onChange={setFounderImageUrl} width={340} />
+                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-gray-300 bg-white text-xs font-medium cursor-pointer">
+                  <Upload size={14} />
+                  <span>{uploadingFounder ? 'Uploading...' : 'Upload Founder Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={(e) => void handleFounderImageUpload(e)}
+                    disabled={uploadingFounder}
+                  />
+                </label>
+              </Stack>
+              <TextInput label="Founder Bio (Paragraph 1)" value={founderP1} onChange={setFounderP1} width="100%" />
+              <TextInput label="Founder Bio (Paragraph 2)" value={founderP2} onChange={setFounderP2} width="100%" />
             </Stack>
           </Card>
 

@@ -80,7 +80,7 @@ function PublicSite() {
           onSelectProduct={setSelectedProduct}
         />
         <RaisinStrip />
-        <AboutSection lang={lang} />
+        <AboutSection lang={lang} settings={settings} />
         <ProductsSection
           lang={lang}
           products={products}

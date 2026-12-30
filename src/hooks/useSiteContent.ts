@@ -4,6 +4,7 @@ import {
   CITIES,
   GALLERY_ITEMS,
   GalleryItem,
+  IMAGES,
   PRODUCTS,
   ProductItem,
   REVIEWS,
@@ -23,7 +24,11 @@ export interface SiteGeneralSettings {
   aboutTitle: string;
   aboutP1: string;
   founderName: string;
+  founderBadge: string;
+  trustedSeal: string;
   founderP1: string;
+  founderP2: string;
+  founderImageUrl: string;
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteGeneralSettings = {
@@ -37,7 +42,11 @@ export const DEFAULT_SITE_SETTINGS: SiteGeneralSettings = {
   aboutTitle: UI_COPY.en.aboutTitle,
   aboutP1: UI_COPY.en.aboutP1,
   founderName: 'Tukaram Survase',
+  founderBadge: UI_COPY.en.founderBadge,
+  trustedSeal: UI_COPY.en.trustedSeal,
   founderP1: UI_COPY.en.founderP1,
+  founderP2: UI_COPY.en.founderP2,
+  founderImageUrl: IMAGES.founder,
 };
 
 export interface LiveSiteContent {
@@ -191,7 +200,17 @@ export function useSiteContent(): LiveSiteContent {
           founderName: String(
             settingsData.founderName || DEFAULT_SITE_SETTINGS.founderName
           ),
+          founderBadge: String(
+            settingsData.founderBadge || DEFAULT_SITE_SETTINGS.founderBadge
+          ),
+          trustedSeal: String(
+            settingsData.trustedSeal || DEFAULT_SITE_SETTINGS.trustedSeal
+          ),
           founderP1: String(settingsData.founderP1 || DEFAULT_SITE_SETTINGS.founderP1),
+          founderP2: String(settingsData.founderP2 || DEFAULT_SITE_SETTINGS.founderP2),
+          founderImageUrl: String(
+            settingsData.founderImageUrl || DEFAULT_SITE_SETTINGS.founderImageUrl
+          ),
         };
         setContent((prev) => ({
           ...prev,

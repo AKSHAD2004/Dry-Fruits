@@ -1,14 +1,18 @@
 import { ArrowRight, Award, Package } from 'lucide-react';
 import { IMAGES, Language, UI_COPY } from '../data/balajiData';
+import type { SiteGeneralSettings } from '../hooks/useSiteContent';
 import { ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 
 interface AboutSectionProps {
   lang: Language;
+  settings?: SiteGeneralSettings;
 }
 
-export function AboutSection({ lang }: AboutSectionProps) {
+export function AboutSection({ lang, settings }: AboutSectionProps) {
   const t = UI_COPY[lang];
+  const aboutTitle = lang === 'en' && settings?.aboutTitle ? settings.aboutTitle : t.aboutTitle;
+  const aboutP1 = lang === 'en' && settings?.aboutP1 ? settings.aboutP1 : t.aboutP1;
 
   return (
     <section id="about" className="py-12 md:py-16 bg-orchard">
@@ -24,11 +28,11 @@ export function AboutSection({ lang }: AboutSectionProps) {
             </span>
 
             <h2 className="font-display text-[28px] leading-[34px] md:text-[40px] md:leading-[46px] font-semibold tracking-[-0.012em] text-light-on-surface text-balance">
-              {t.aboutTitle}
+              {aboutTitle}
             </h2>
 
             <p className="font-body text-base leading-[26px] text-light-on-surface-variant text-pretty">
-              {t.aboutP1}
+              {aboutP1}
             </p>
 
             <p className="font-body text-sm leading-[22px] text-light-on-surface-variant text-pretty">
