@@ -64,18 +64,18 @@ export function HeroCarousel({ lang, ready, products = PRODUCTS, onOpenQuote, on
             <p style={{ animationDelay: '180ms' }} className="animate-fade-up text-xs sm:text-sm font-semibold text-[#F2B63D]">
               {slide.badge}
             </p>
-            <div style={{ animationDelay: '260ms' }} className="animate-fade-up flex flex-wrap gap-3 sm:gap-4">
+            <div style={{ animationDelay: '260ms' }} className="animate-fade-up flex flex-col xs:flex-row sm:flex-row flex-wrap gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={() => onOpenQuote('General Wholesale Inquiry')}
-                className="btn-shine group inline-flex items-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#F2B63D] text-[#2A1020] text-sm font-semibold hover:bg-[#FFCB5C] active:scale-[0.98] transition-all cursor-pointer shadow-md"
+                className="btn-shine group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#F2B63D] text-[#2A1020] text-sm font-semibold hover:bg-[#FFCB5C] active:scale-[0.98] transition-all cursor-pointer shadow-md"
               >
                 {t.requestBulkQuote}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </button>
               <a
                 href="#products"
-                className="inline-flex items-center px-6 sm:px-7 py-3 sm:py-3.5 rounded-full border border-[#FDF6E8]/60 text-sm font-semibold hover:bg-[#FDF6E8] hover:text-[#2A1020] active:scale-[0.98] transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center px-6 sm:px-7 py-3 sm:py-3.5 rounded-full border border-[#FDF6E8]/60 text-sm font-semibold hover:bg-[#FDF6E8] hover:text-[#2A1020] active:scale-[0.98] transition-all"
               >
                 {t.exploreVarieties}
               </a>
@@ -109,7 +109,7 @@ export function HeroCarousel({ lang, ready, products = PRODUCTS, onOpenQuote, on
             ))}
           </ul>
 
-          <div className="flex items-center justify-between sm:justify-end gap-3 sm:mr-44">
+          <div className="flex items-center justify-between sm:justify-end gap-3 lg:mr-36">
             <div className="flex items-center gap-2.5">
               {slides.map((s, i) => (
                 <button

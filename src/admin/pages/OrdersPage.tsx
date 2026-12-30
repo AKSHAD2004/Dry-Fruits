@@ -490,8 +490,8 @@ export function OrdersPage() {
         />
       )}
 
-      <Stack direction="horizontal" gap={4} wrap="wrap">
-        <Card padding={4} width="100%" maxWidth={200}>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Card padding={4} width="100%">
           <Stack gap={1}>
             <Text type="label" size="sm" color="secondary">
               Total Orders
@@ -499,7 +499,7 @@ export function OrdersPage() {
             <Heading level={2}>{loading ? '—' : stats.total}</Heading>
           </Stack>
         </Card>
-        <Card padding={4} width="100%" maxWidth={200}>
+        <Card padding={4} width="100%">
           <Stack gap={1}>
             <Text type="label" size="sm" color="secondary">
               Active / In Progress
@@ -507,7 +507,7 @@ export function OrdersPage() {
             <Heading level={2}>{loading ? '—' : stats.active}</Heading>
           </Stack>
         </Card>
-        <Card padding={4} width="100%" maxWidth={200}>
+        <Card padding={4} width="100%">
           <Stack gap={1}>
             <Text type="label" size="sm" color="secondary">
               Dispatched / Delivered
@@ -515,7 +515,7 @@ export function OrdersPage() {
             <Heading level={2}>{loading ? '—' : stats.dispatched}</Heading>
           </Stack>
         </Card>
-        <Card padding={4} width="100%" maxWidth={240}>
+        <Card padding={4} width="100%">
           <Stack gap={1}>
             <Text type="label" size="sm" color="secondary">
               Order Value
@@ -525,7 +525,7 @@ export function OrdersPage() {
             </Heading>
           </Stack>
         </Card>
-      </Stack>
+      </div>
 
       {showCreateForm && (
         <Card padding={5}>

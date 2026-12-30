@@ -130,14 +130,14 @@ export function QuoteModal({ isOpen, subject, onClose }: QuoteModalProps) {
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/60"
+      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-light-scrim/60"
       role="dialog"
       aria-modal="true"
       aria-labelledby="quote-modal-title"
       onClick={onClose}
     >
       <div
-        className="animate-modal-in w-full max-w-md max-h-[90vh] overflow-y-auto bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-6 shadow-xl flex flex-col gap-5"
+        className="animate-modal-in w-full max-w-md max-h-[90svh] overflow-y-auto bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-5 sm:p-6 shadow-xl flex flex-col gap-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3">

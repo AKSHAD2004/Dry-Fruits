@@ -30,14 +30,14 @@ export function ProductDetailModal({
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/65"
+      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-light-scrim/65"
       role="dialog"
       aria-modal="true"
       aria-labelledby="product-detail-title"
       onClick={onClose}
     >
       <div
-        className="animate-modal-in w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant shadow-xl grid grid-cols-1 md:grid-cols-12"
+        className="animate-modal-in w-full max-w-2xl max-h-[90svh] overflow-y-auto bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant shadow-xl grid grid-cols-1 md:grid-cols-12"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="md:col-span-5 bg-light-surface-container relative aspect-[4/3] md:aspect-auto">

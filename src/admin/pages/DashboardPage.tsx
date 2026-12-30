@@ -197,19 +197,19 @@ export function DashboardPage() {
         </Stack>
       )}
 
-      <Stack direction="horizontal" gap={4} wrap="wrap">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         <button
           type="button"
           onClick={() => navigate('/admin/enquiries')}
-          className="w-full max-w-[260px] text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+          className="w-full text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
         >
-          <Card padding={5} width="100%">
+          <Card padding={4} width="100%">
             <Stack gap={1}>
               <Stack direction="horizontal" justify="between" vAlign="center">
                 <Text type="label" size="sm" color="secondary">
                   Total Enquiries
                 </Text>
-                <ArrowUpRight size={15} className="text-gray-400" aria-hidden="true" />
+                <ArrowUpRight size={15} className="text-gray-400 shrink-0" aria-hidden="true" />
               </Stack>
               <Heading level={2}>{loading ? '—' : totalCount}</Heading>
             </Stack>
@@ -219,17 +219,17 @@ export function DashboardPage() {
         <button
           type="button"
           onClick={() => navigate('/admin/enquiries?status=New')}
-          className="w-full max-w-[260px] text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+          className="w-full text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
         >
-          <Card padding={5} width="100%">
+          <Card padding={4} width="100%">
             <Stack gap={1}>
               <Stack direction="horizontal" justify="between" vAlign="center">
                 <Text type="label" size="sm" color="secondary">
                   New Enquiries
                 </Text>
-                <ArrowUpRight size={15} className="text-gray-400" aria-hidden="true" />
+                <ArrowUpRight size={15} className="text-gray-400 shrink-0" aria-hidden="true" />
               </Stack>
-              <Stack direction="horizontal" gap={2} vAlign="center">
+              <Stack direction="horizontal" gap={2} vAlign="center" wrap="wrap">
                 <Heading level={2}>{loading ? '—' : newCount}</Heading>
                 {!loading && newCount > 0 && (
                   <Badge label={`${newCount} new`} variant="blue" />
@@ -242,15 +242,15 @@ export function DashboardPage() {
         <button
           type="button"
           onClick={() => navigate('/admin/enquiries?period=month')}
-          className="w-full max-w-[220px] text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+          className="w-full text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
         >
-          <Card padding={5} width="100%">
+          <Card padding={4} width="100%">
             <Stack gap={1}>
               <Stack direction="horizontal" justify="between" vAlign="center">
                 <Text type="label" size="sm" color="secondary">
                   This Month
                 </Text>
-                <ArrowUpRight size={15} className="text-gray-400" aria-hidden="true" />
+                <ArrowUpRight size={15} className="text-gray-400 shrink-0" aria-hidden="true" />
               </Stack>
               <Heading level={2}>{loading ? '—' : monthCount}</Heading>
             </Stack>
@@ -260,15 +260,15 @@ export function DashboardPage() {
         <button
           type="button"
           onClick={() => navigate('/admin/enquiries?sort=boxes')}
-          className="w-full max-w-[220px] text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+          className="w-full text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
         >
-          <Card padding={5} width="100%">
+          <Card padding={4} width="100%">
             <Stack gap={1}>
               <Stack direction="horizontal" justify="between" vAlign="center">
                 <Text type="label" size="sm" color="secondary">
-                  Total Boxes Requested
+                  Boxes Requested
                 </Text>
-                <ArrowUpRight size={15} className="text-gray-400" aria-hidden="true" />
+                <ArrowUpRight size={15} className="text-gray-400 shrink-0" aria-hidden="true" />
               </Stack>
               <Heading level={2}>{loading ? '—' : totalBoxes.toLocaleString('en-IN')}</Heading>
             </Stack>
@@ -278,17 +278,17 @@ export function DashboardPage() {
         <button
           type="button"
           onClick={() => navigate('/admin/enquiries?status=Fulfilled')}
-          className="w-full max-w-[220px] text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+          className="w-full text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
         >
-          <Card padding={5} width="100%">
+          <Card padding={4} width="100%">
             <Stack gap={1}>
               <Stack direction="horizontal" justify="between" vAlign="center">
                 <Text type="label" size="sm" color="secondary">
-                  Confirmed / Dispatched
+                  Confirmed
                 </Text>
-                <ArrowUpRight size={15} className="text-gray-400" aria-hidden="true" />
+                <ArrowUpRight size={15} className="text-gray-400 shrink-0" aria-hidden="true" />
               </Stack>
-              <Stack direction="horizontal" gap={2} vAlign="center">
+              <Stack direction="horizontal" gap={2} vAlign="center" wrap="wrap">
                 <Heading level={2}>{loading ? '—' : fulfilledCount}</Heading>
                 {!loading && quotedCount > 0 && (
                   <Badge label={`${quotedCount} quoted`} variant="yellow" />
@@ -301,21 +301,21 @@ export function DashboardPage() {
         <button
           type="button"
           onClick={() => navigate('/admin/orders')}
-          className="w-full max-w-[220px] text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+          className="w-full text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
         >
-          <Card padding={5} width="100%">
+          <Card padding={4} width="100%">
             <Stack gap={1}>
               <Stack direction="horizontal" justify="between" vAlign="center">
                 <Text type="label" size="sm" color="secondary">
                   Live Orders
                 </Text>
-                <ArrowUpRight size={15} className="text-gray-400" aria-hidden="true" />
+                <ArrowUpRight size={15} className="text-gray-400 shrink-0" aria-hidden="true" />
               </Stack>
               <Heading level={2}>{loading ? '—' : ordersCount}</Heading>
             </Stack>
           </Card>
         </button>
-      </Stack>
+      </div>
 
       <Stack direction="horizontal" gap={2} wrap="wrap">
         <Button

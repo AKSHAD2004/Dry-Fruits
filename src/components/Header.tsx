@@ -33,6 +33,15 @@ export function Header({
   const t = UI_COPY[lang];
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [mobileOpen]);
+
+  useEffect(() => {
     const onScroll = () => {
       const doc = document.documentElement;
       const max = doc.scrollHeight - doc.clientHeight;
@@ -55,10 +64,10 @@ export function Header({
     <>
       {/* Top Utility Bar */}
       <div className="bg-light-primary text-light-on-primary">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <Truck className="h-4 w-4 shrink-0 text-light-secondary-container" aria-hidden="true" />
-            <span className="font-label text-xs font-semibold tracking-wide uppercase truncate">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <Truck className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-light-secondary-container" aria-hidden="true" />
+            <span className="font-label text-[11px] sm:text-xs font-semibold tracking-wide uppercase truncate">
               {t.utilityShipping}
             </span>
           </div>
@@ -103,17 +112,17 @@ export function Header({
 
       {/* Sticky Main Header */}
       <header className="sticky top-0 z-40 bg-light-surface/98 backdrop-blur-xs border-b border-light-outline-variant">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-4">
           {/* Brand Mark */}
-          <a href="#home" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-11 h-11 rounded-full bg-[#2A1020] overflow-hidden flex items-center justify-center shrink-0 ring-1 ring-[#F2B63D]/40 transition-transform duration-150 group-hover:scale-105">
+          <a href="#home" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#2A1020] overflow-hidden flex items-center justify-center shrink-0 ring-1 ring-[#F2B63D]/40 transition-transform duration-150 group-hover:scale-105">
               <img src="/logo.jpg" alt="Balaji Mall logo" className="w-full h-full object-cover scale-110" />
             </div>
             <div className="flex flex-col">
-              <span className="font-headline text-xl font-semibold text-light-on-surface leading-tight whitespace-nowrap">
+              <span className="font-headline text-lg sm:text-xl font-semibold text-light-on-surface leading-tight whitespace-nowrap">
                 Balaji Mall
               </span>
-              <span className="font-label text-xs font-medium text-light-on-surface-variant whitespace-nowrap">
+              <span className="font-label text-[11px] sm:text-xs font-medium text-light-on-surface-variant whitespace-nowrap">
                 {t.locationShort}
               </span>
             </div>
