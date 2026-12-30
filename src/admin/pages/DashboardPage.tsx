@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import { ArrowRight, ArrowUpRight, Database, RefreshCw } from 'lucide-react';
@@ -26,6 +26,7 @@ export function DashboardPage() {
   const [missingCollections, setMissingCollections] = useState<string[]>([]);
   const [seeding, setSeeding] = useState(false);
   const [seedMessage, setSeedMessage] = useState<string | null>(null);
+  const autoSeededRef = useRef(false);
 
   const loadDashboard = async () => {
     if (isDemoSession) {
@@ -52,6 +53,38 @@ export function DashboardPage() {
       setEnquiries(rows);
       const missing = await getMissingCollections();
       setMissingCollections(missing);
+      if (
+        missing.length > 0 &&
+        adminProfile?.role === 'owner' &&
+        !autoSeededRef.current
+      ) {
+        autoSeededRef.current = true;
+        setSeeding(true);
+        try {
+          const result = await seedAllFirestoreCollections({
+            adminEmail: adminProfile.email,
+            adminName: adminProfile.full_name,
+            adminUid: adminProfile.uid,
+          });
+          setMissingCollections([]);
+          if (result.created.length > 0) {
+            setSeedMessage(
+              `Automatically initialized Firestore collections: ${result.created.join(', ')}.`
+            );
+            const refreshedSnap = await getDocs(
+              query(collection(db, 'enquiries'), orderBy('created_at', 'desc'), limit(200))
+            );
+            setEnquiries(
+              refreshedSnap.docs.map((d) => ({
+                id: d.id,
+                ...(d.data() as Omit<EnquiryRow, 'id'>),
+              }))
+            );
+          }
+        } finally {
+          setSeeding(false);
+        }
+      }
     } catch (err) {
       if (isFirestorePermissionError(err)) {
         setError(

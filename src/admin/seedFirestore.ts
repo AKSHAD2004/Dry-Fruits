@@ -18,7 +18,7 @@ import {
   UI_COPY,
 } from '../data/balajiData';
 import { db } from '../lib/firebase';
-import { DEMO_RATES, DEMO_RATE_HISTORY } from './demoData';
+import { DEMO_ENQUIRIES, DEMO_RATES, DEMO_RATE_HISTORY } from './demoData';
 
 export interface SeedResult {
   created: string[];
@@ -217,21 +217,25 @@ export async function seedAllFirestoreCollections(options: {
     skipped.push('authorized_admins');
   }
 
-  // 8. enquiries (1 initial sample record so collection is visible in Console)
+  // 8. enquiries (seed demo enquiries so collection is visible in Console)
   if (await isCollectionEmpty('enquiries')) {
-    await addDoc(collection(db, 'enquiries'), {
-      reference_code: 'BM-00001',
-      product: 'Golden Raisins',
-      name: 'Sample Wholesale Enquiry',
-      phone: '+91 84463 10771',
-      boxes: 15,
-      city: 'Solapur',
-      status: 'New',
-      notes: 'Initial sample record created during Firestore setup.',
-      created_at: nowIso,
-      updated_at: nowIso,
-      server_created_at: serverTimestamp(),
+    const batch = writeBatch(db);
+    DEMO_ENQUIRIES.forEach((enq) => {
+      batch.set(doc(db!, 'enquiries', enq.id), {
+        reference_code: enq.reference_code,
+        product: enq.product,
+        name: enq.name,
+        phone: enq.phone,
+        boxes: enq.boxes,
+        city: enq.city,
+        status: enq.status,
+        notes: enq.notes,
+        created_at: enq.created_at,
+        updated_at: enq.updated_at,
+        server_created_at: serverTimestamp(),
+      });
     });
+    await batch.commit();
     created.push('enquiries');
   } else {
     skipped.push('enquiries');
