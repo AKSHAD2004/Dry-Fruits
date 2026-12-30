@@ -7,11 +7,12 @@ import { productArt } from './ResilientImage';
 interface HeroCarouselProps {
   lang: Language;
   ready: boolean;
+  products?: ProductItem[];
   onOpenQuote: (subject: string) => void;
   onSelectProduct: (product: ProductItem) => void;
 }
 
-export function HeroCarousel({ lang, ready, onOpenQuote, onSelectProduct }: HeroCarouselProps) {
+export function HeroCarousel({ lang, ready, products = PRODUCTS, onOpenQuote, onSelectProduct }: HeroCarouselProps) {
   const t = UI_COPY[lang];
   const slides = t.heroSlides;
   const [current, setCurrent] = useState(0);
@@ -84,7 +85,7 @@ export function HeroCarousel({ lang, ready, onOpenQuote, onSelectProduct }: Hero
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mt-auto">
           <ul className="grid grid-cols-4 gap-2 sm:gap-5">
-            {PRODUCTS.filter((p) => p.category !== 'mix').map((product, i) => (
+            {products.filter((p) => p.category !== 'mix').map((product, i) => (
               <li
                 key={product.id}
                 className={ready ? 'animate-fade-up' : 'opacity-0'}

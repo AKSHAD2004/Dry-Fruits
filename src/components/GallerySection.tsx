@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import { GALLERY_ITEMS, Language, UI_COPY } from '../data/balajiData';
+import { GALLERY_ITEMS, GalleryItem, Language, UI_COPY } from '../data/balajiData';
 import { productArt, ResilientImage } from './ResilientImage';
 import { Reveal } from './Reveal';
 
 interface GallerySectionProps {
   lang: Language;
+  items?: GalleryItem[];
 }
 
-export function GallerySection({ lang }: GallerySectionProps) {
+export function GallerySection({ lang, items = GALLERY_ITEMS }: GallerySectionProps) {
   const t = UI_COPY[lang];
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
@@ -18,23 +19,23 @@ export function GallerySection({ lang }: GallerySectionProps) {
       if (e.key === 'Escape') setSelectedIndex(null);
       if (e.key === 'ArrowRight') {
         setSelectedIndex((prev) =>
-          prev === null ? null : (prev + 1) % GALLERY_ITEMS.length
+          prev === null ? null : (prev + 1) % items.length
         );
       }
       if (e.key === 'ArrowLeft') {
         setSelectedIndex((prev) =>
           prev === null
             ? null
-            : (prev - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
+            : (prev - 1 + items.length) % items.length
         );
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [selectedIndex]);
+  }, [selectedIndex, items.length]);
 
   const activeItem =
-    selectedIndex !== null ? GALLERY_ITEMS[selectedIndex] : null;
+    selectedIndex !== null ? items[selectedIndex] : null;
 
   return (
     <section id="gallery" className="py-12 md:py-16 bg-orchard">
@@ -54,7 +55,7 @@ export function GallerySection({ lang }: GallerySectionProps) {
         </Reveal>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-          {GALLERY_ITEMS.map((item, idx) => (
+          {items.map((item, idx) => (
             <Reveal key={item.id} delayMs={idx * 80} from="zoom" className="flex">
               <figure
                 className="w-full group rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest flex flex-col shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg hover:border-light-primary/35"
@@ -125,8 +126,8 @@ export function GallerySection({ lang }: GallerySectionProps) {
                   type="button"
                   onClick={() =>
                     setSelectedIndex(
-                      (selectedIndex - 1 + GALLERY_ITEMS.length) %
-                        GALLERY_ITEMS.length
+                      (selectedIndex - 1 + items.length) %
+                        items.length
                     )
                   }
                   aria-label="Previous image"
@@ -135,12 +136,12 @@ export function GallerySection({ lang }: GallerySectionProps) {
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <span className="font-mono text-xs font-medium text-light-on-surface-variant tabular-nums px-1.5">
-                  {selectedIndex + 1} / {GALLERY_ITEMS.length}
+                  {selectedIndex + 1} / {items.length}
                 </span>
                 <button
                   type="button"
                   onClick={() =>
-                    setSelectedIndex((selectedIndex + 1) % GALLERY_ITEMS.length)
+                    setSelectedIndex((selectedIndex + 1) % items.length)
                   }
                   aria-label="Next image"
                   className="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface hover:bg-light-surface-container text-light-on-surface inline-flex items-center justify-center cursor-pointer"

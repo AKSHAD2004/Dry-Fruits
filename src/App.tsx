@@ -16,6 +16,7 @@ import { ProductsSection } from './components/ProductsSection';
 import { QuoteModal } from './components/QuoteModal';
 import { ReviewsSection } from './components/ReviewsSection';
 import { Language, PolicyKey, ProductItem } from './data/balajiData';
+import { useSiteContent } from './hooks/useSiteContent';
 
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
@@ -32,6 +33,7 @@ function PublicSite() {
 
   const [showIntro, setShowIntro] = useState(shouldPlayIntro);
   const finishIntro = useCallback(() => setShowIntro(false), []);
+  const { products, gallery, reviews } = useSiteContent();
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -73,6 +75,7 @@ function PublicSite() {
         <HeroCarousel
           lang={lang}
           ready={!showIntro}
+          products={products}
           onOpenQuote={setQuoteSubject}
           onSelectProduct={setSelectedProduct}
         />
@@ -80,12 +83,13 @@ function PublicSite() {
         <AboutSection lang={lang} />
         <ProductsSection
           lang={lang}
+          products={products}
           onOpenQuote={setQuoteSubject}
           onSelectProduct={setSelectedProduct}
         />
         <MetricsBanner lang={lang} />
-        <GallerySection lang={lang} />
-        <ReviewsSection lang={lang} />
+        <GallerySection lang={lang} items={gallery} />
+        <ReviewsSection lang={lang} reviews={reviews} />
         <FounderSection lang={lang} />
       </main>
 

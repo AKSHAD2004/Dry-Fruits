@@ -1,20 +1,21 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Star } from 'lucide-react';
-import { Language, REVIEWS, UI_COPY } from '../data/balajiData';
+import { Language, REVIEWS, ReviewItem, UI_COPY } from '../data/balajiData';
 import { Reveal } from './Reveal';
 
 interface ReviewsSectionProps {
   lang: Language;
+  reviews?: ReviewItem[];
 }
 
 const PER_PAGE = 3;
 
-export function ReviewsSection({ lang }: ReviewsSectionProps) {
+export function ReviewsSection({ lang, reviews = REVIEWS }: ReviewsSectionProps) {
   const t = UI_COPY[lang];
   const [page, setPage] = useState(0);
-  const totalPages = Math.ceil(REVIEWS.length / PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(reviews.length / PER_PAGE));
 
-  const visibleReviews = REVIEWS.slice(
+  const visibleReviews = reviews.slice(
     page * PER_PAGE,
     page * PER_PAGE + PER_PAGE
   );

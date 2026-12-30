@@ -12,6 +12,7 @@ import { Reveal } from './Reveal';
 
 interface ProductsSectionProps {
   lang: Language;
+  products?: ProductItem[];
   onOpenQuote: (subject: string) => void;
   onSelectProduct: (product: ProductItem) => void;
 }
@@ -25,13 +26,14 @@ const FILTER_ORDER: ProductCategory[] = [
 
 export function ProductsSection({
   lang,
+  products = PRODUCTS,
   onOpenQuote,
   onSelectProduct,
 }: ProductsSectionProps) {
   const [filter, setFilter] = useState<ProductCategory>('all');
   const t = UI_COPY[lang];
 
-  const visibleProducts = PRODUCTS.filter(
+  const visibleProducts = products.filter(
     (product) => filter === 'all' || product.category === filter
   );
 

@@ -17,6 +17,46 @@ export interface LiveSiteContent {
   loadedFromDb: boolean;
 }
 
+function mapProductDoc(id: string, d: Record<string, unknown>): ProductItem {
+  return {
+    id,
+    category: (d.category as ProductItem['category']) || 'green-golden',
+    name: d.name as ProductItem['name'],
+    badge: d.badge as ProductItem['badge'],
+    isHighlightedBadge: Boolean(d.is_highlighted_badge ?? d.isHighlightedBadge),
+    description: d.description as ProductItem['description'],
+    packSpec: (d.pack_spec || d.packSpec) as ProductItem['packSpec'],
+    imageUrl: String(d.image_url || d.imageUrl || ''),
+    imageAlt: String(d.image_alt || d.imageAlt || ''),
+    origin: String(d.origin || ''),
+    shelfLife: String(d.shelf_life || d.shelfLife || ''),
+    moisture: String(d.moisture || ''),
+    packOptions: Array.isArray(d.pack_options || d.packOptions)
+      ? ((d.pack_options || d.packOptions) as string[])
+      : [],
+    gradeNotes: String(d.grade_notes || d.gradeNotes || ''),
+  };
+}
+
+function mapGalleryDoc(id: string, d: Record<string, unknown>): GalleryItem {
+  return {
+    id,
+    label: d.label as GalleryItem['label'],
+    detail: d.detail as GalleryItem['detail'],
+    imageUrl: String(d.image_url || d.imageUrl || ''),
+    imageAlt: String(d.image_alt || d.imageAlt || ''),
+  };
+}
+
+function mapReviewDoc(id: string, d: Record<string, unknown>): ReviewItem {
+  return {
+    id,
+    name: String(d.name || ''),
+    role: String(d.role || ''),
+    quote: String(d.quote || ''),
+  };
+}
+
 export function useSiteContent(): LiveSiteContent {
   const [content, setContent] = useState<LiveSiteContent>({
     products: PRODUCTS,
@@ -42,36 +82,41 @@ export function useSiteContent(): LiveSiteContent {
         if (cancelled) return;
 
         const visibleProducts = prodSnap
-          ? (prodSnap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
-              .filter((p: Record<string, unknown>) => p.is_visible === true)
+          ? prodSnap.docs
+              .map((docSnap) => ({ id: docSnap.id, data: docSnap.data() }))
+              .filter(({ data }) => data.is_visible === true)
               .sort(
-                (a: Record<string, unknown>, b: Record<string, unknown>) =>
-                  (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)
-              ) as unknown as ProductItem[])
+                (a, b) =>
+                  (Number(a.data.sort_order) || 0) -
+                  (Number(b.data.sort_order) || 0)
+              )
+              .map(({ id, data }) => mapProductDoc(id, data))
           : [];
 
         const visibleGallery = galSnap
-          ? (galSnap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
-              .filter((g: Record<string, unknown>) => g.is_visible === true)
+          ? galSnap.docs
+              .map((docSnap) => ({ id: docSnap.id, data: docSnap.data() }))
+              .filter(({ data }) => data.is_visible === true)
               .sort(
-                (a: Record<string, unknown>, b: Record<string, unknown>) =>
-                  (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)
-              ) as unknown as GalleryItem[])
+                (a, b) =>
+                  (Number(a.data.sort_order) || 0) -
+                  (Number(b.data.sort_order) || 0)
+              )
+              .map(({ id, data }) => mapGalleryDoc(id, data))
           : [];
 
         const visibleReviews = revSnap
-          ? (revSnap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
+          ? revSnap.docs
+              .map((docSnap) => ({ id: docSnap.id, data: docSnap.data() }))
               .filter(
-                (r: Record<string, unknown>) =>
-                  r.is_approved === true && r.is_visible === true
+                ({ data }) => data.is_approved === true && data.is_visible === true
               )
               .sort(
-                (a: Record<string, unknown>, b: Record<string, unknown>) =>
-                  (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)
-              ) as unknown as ReviewItem[])
+                (a, b) =>
+                  (Number(a.data.sort_order) || 0) -
+                  (Number(b.data.sort_order) || 0)
+              )
+              .map(({ id, data }) => mapReviewDoc(id, data))
           : [];
 
         setContent({
