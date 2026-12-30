@@ -4,9 +4,7 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDocs,
-  orderBy,
-  query,
+  onSnapshot,
   serverTimestamp,
   updateDoc,
 } from 'firebase/firestore';
@@ -45,9 +43,105 @@ const STATUS_BADGE_VARIANT: Record<
   Cancelled: 'red',
 };
 
+interface NormalizedOrder extends OrderRow {
+  gstin?: string;
+  businessName?: string;
+  totalKg?: number;
+  itemsSummary?: string;
+  rawStatus?: string;
+}
+
+function toIsoDate(value: unknown): string {
+  if (!value) return new Date().toISOString();
+  if (typeof value === 'string') return value;
+  if (typeof value === 'object' && value !== null) {
+    if ('toDate' in value && typeof (value as { toDate: () => Date }).toDate === 'function') {
+      return (value as { toDate: () => Date }).toDate().toISOString();
+    }
+    if ('seconds' in value && typeof (value as { seconds: number }).seconds === 'number') {
+      return new Date((value as { seconds: number }).seconds * 1000).toISOString();
+    }
+  }
+  return new Date().toISOString();
+}
+
+function normalizeStatus(raw: unknown): OrderStatus {
+  const s = String(raw || 'Pending').trim().toLowerCase();
+  if (s === 'requested' || s === 'pending' || s === 'new') return 'Pending';
+  if (s === 'confirmed' || s === 'accepted' || s === 'approved') return 'Confirmed';
+  if (s === 'packed' || s === 'packing') return 'Packed';
+  if (s === 'dispatched' || s === 'shipped' || s === 'in_transit') return 'Dispatched';
+  if (s === 'delivered' || s === 'completed') return 'Delivered';
+  if (s === 'cancelled' || s === 'canceled' || s === 'rejected') return 'Cancelled';
+  return 'Pending';
+}
+
+function normalizeOrderDoc(id: string, d: Record<string, unknown>): NormalizedOrder {
+  const items = Array.isArray(d.items) ? (d.items as Record<string, unknown>[]) : [];
+  const firstItem = items[0];
+
+  const userName = String(d.userName || d.customer_name || d.name || 'Customer').trim();
+  const businessName = String(d.businessName || '').trim();
+  const customerDisplay =
+    businessName && !userName.toLowerCase().includes(businessName.toLowerCase())
+      ? `${userName} (${businessName})`
+      : userName;
+
+  const productLabel =
+    items.length > 1
+      ? `${items.length} items (${items.map((it) => String(it.lotCode || it.lotId || 'Raisins')).join(', ')})`
+      : String(
+          d.product ||
+            firstItem?.lotCode ||
+            firstItem?.lotId ||
+            firstItem?.name ||
+            'Wholesale Raisins'
+        );
+
+  const boxes = Number(d.totalBoxes ?? d.boxes ?? firstItem?.boxes ?? 1) || 1;
+  const boxWeightKg = Number(firstItem?.boxWeightKg ?? 15) || 15;
+  const ratePerKg = Number(d.rate_per_kg ?? firstItem?.ratePerKg ?? 0) || 0;
+  const totalAmount =
+    Number(d.total_amount ?? d.totalAmount ?? d.subtotal ?? firstItem?.lineTotal ?? 0) || 0;
+  const totalKg = Number(d.totalKg ?? boxes * boxWeightKg) || boxes * boxWeightKg;
+
+  const itemsSummary =
+    items.length > 0
+      ? items
+          .map(
+            (it) =>
+              `${String(it.lotCode || it.lotId || 'Item')}: ${Number(it.boxes || 1)} box (${Number(it.totalKg || 0)} kg @ ₹${Number(it.ratePerKg || 0)}/kg)`
+          )
+          .join(' · ')
+      : undefined;
+
+  return {
+    id,
+    order_number: String(d.order_number || d.orderNumber || id.slice(0, 8).toUpperCase()),
+    customer_name: customerDisplay,
+    phone: String(d.phone || ''),
+    city: String(d.city || ''),
+    product: productLabel,
+    pack_size: String(d.pack_size || d.packSize || `${boxWeightKg} kg Box`),
+    boxes,
+    rate_per_kg: ratePerKg,
+    total_amount: totalAmount,
+    status: normalizeStatus(d.status),
+    lr_number: String(d.lr_number || d.lrNumber || ''),
+    notes: String(d.notes || ''),
+    created_at: toIsoDate(d.created_at || d.createdAt || d.server_created_at),
+    updated_at: toIsoDate(d.updated_at || d.updatedAt || d.created_at || d.createdAt),
+    gstin: d.gstin ? String(d.gstin) : undefined,
+    businessName: businessName || undefined,
+    totalKg,
+    itemsSummary,
+    rawStatus: String(d.status || ''),
+  };
+}
+
 export function OrdersPage() {
   const { isDemoSession } = useAuth();
-  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [orders, setOrders] = useState<NormalizedOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -63,7 +157,7 @@ export function OrdersPage() {
   const [product, setProduct] = useState(PRODUCTS[0]?.name.en || 'Green Raisins');
   const [packSize, setPackSize] = useState('15 kg Master Carton');
   const [boxes, setBoxes] = useState('20');
-  const [ratePerKg, setRatePerKg] = useState('260');
+  const [ratePerKg, setRatePerKg] = useState('265');
   const [lrNumber, setLrNumber] = useState('');
   const [notes, setNotes] = useState('');
   const [creating, setCreating] = useState(false);
@@ -74,7 +168,7 @@ export function OrdersPage() {
   const [notesDraft, setNotesDraft] = useState('');
   const [savingId, setSavingId] = useState<string | null>(null);
 
-  const loadOrders = async () => {
+  useEffect(() => {
     if (isDemoSession) {
       setOrders(getDemoOrders());
       setError(null);
@@ -86,27 +180,27 @@ export function OrdersPage() {
       setLoading(false);
       return;
     }
+
     setLoading(true);
     setError(null);
-    try {
-      const snap = await getDocs(
-        query(collection(db, 'orders'), orderBy('created_at', 'desc'))
-      );
-      setOrders(
-        snap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<OrderRow, 'id'>),
-        }))
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load orders.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  useEffect(() => {
-    void loadOrders();
+    const unsubscribe = onSnapshot(
+      collection(db, 'orders'),
+      (snap) => {
+        const list = snap.docs
+          .map((d) => normalizeOrderDoc(d.id, d.data()))
+          .sort((a, b) => b.created_at.localeCompare(a.created_at));
+        setOrders(list);
+        setError(null);
+        setLoading(false);
+      },
+      (err) => {
+        setError(err.message || 'Failed to load orders.');
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
   }, [isDemoSession]);
 
   const filtered = useMemo(() => {
@@ -120,7 +214,8 @@ export function OrdersPage() {
         item.phone.toLowerCase().includes(q) ||
         item.product.toLowerCase().includes(q) ||
         item.city.toLowerCase().includes(q) ||
-        item.lr_number.toLowerCase().includes(q)
+        item.lr_number.toLowerCase().includes(q) ||
+        (item.gstin || '').toLowerCase().includes(q)
       );
     });
   }, [orders, search, statusFilter]);
@@ -170,7 +265,7 @@ export function OrdersPage() {
     };
 
     if (isDemoSession) {
-      const next: OrderRow[] = [{ id: `demo-ord-${Date.now()}`, ...payload }, ...orders];
+      const next: NormalizedOrder[] = [{ id: `demo-ord-${Date.now()}`, ...payload }, ...orders];
       setOrders(next);
       setDemoOrders(next);
       setShowCreateForm(false);
@@ -187,11 +282,17 @@ export function OrdersPage() {
     setCreating(true);
     setError(null);
     try {
-      const docRef = await addDoc(collection(db, 'orders'), {
+      await addDoc(collection(db, 'orders'), {
         ...payload,
+        orderNumber,
+        userName: customerName.trim(),
+        totalBoxes: boxCount,
+        totalKg: boxCount * 15,
+        subtotal: totalAmount,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
         server_created_at: serverTimestamp(),
       });
-      setOrders((prev) => [{ id: docRef.id, ...payload }, ...prev]);
       setShowCreateForm(false);
       setCustomerName('');
       setPhone('');
@@ -224,10 +325,8 @@ export function OrdersPage() {
       await updateDoc(doc(db, 'orders', id), {
         status: nextStatus,
         updated_at: nowIso,
+        updatedAt: serverTimestamp(),
       });
-      setOrders((prev) =>
-        prev.map((o) => (o.id === id ? { ...o, status: nextStatus, updated_at: nowIso } : o))
-      );
       setSuccess(`Order status updated to ${nextStatus}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update status.');
@@ -256,16 +355,11 @@ export function OrdersPage() {
     try {
       await updateDoc(doc(db, 'orders', id), {
         lr_number: lrDraft.trim(),
+        lrNumber: lrDraft.trim(),
         notes: notesDraft.trim(),
         updated_at: nowIso,
+        updatedAt: serverTimestamp(),
       });
-      setOrders((prev) =>
-        prev.map((o) =>
-          o.id === id
-            ? { ...o, lr_number: lrDraft.trim(), notes: notesDraft.trim(), updated_at: nowIso }
-            : o
-        )
-      );
       setEditingId(null);
       setSuccess('Order dispatch details saved.');
     } catch (err) {
@@ -275,7 +369,7 @@ export function OrdersPage() {
     }
   };
 
-  const handleDelete = async (item: OrderRow) => {
+  const handleDelete = async (item: NormalizedOrder) => {
     if (!window.confirm(`Delete order ${item.order_number} for ${item.customer_name}?`)) {
       return;
     }
@@ -291,7 +385,6 @@ export function OrdersPage() {
     setError(null);
     try {
       await deleteDoc(doc(db, 'orders', item.id));
-      setOrders((prev) => prev.filter((o) => o.id !== item.id));
       setSuccess(`Deleted order ${item.order_number}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete order.');
@@ -349,7 +442,7 @@ export function OrdersPage() {
         <Stack gap={1}>
           <Heading level={1}>Orders</Heading>
           <Text type="supporting" color="secondary">
-            Track confirmed wholesale orders, LR dispatch numbers, and deliveries ({filtered.length} shown).
+            Live wholesale orders synced from the website & mobile app ({filtered.length} shown).
           </Text>
         </Stack>
         <Stack direction="horizontal" gap={2} wrap="wrap">
@@ -369,12 +462,11 @@ export function OrdersPage() {
             isDisabled={filtered.length === 0}
           />
           <Button
-            label="Refresh"
+            label="Live Sync"
             variant="secondary"
             size="sm"
             icon={<RefreshCw size={14} />}
-            onClick={() => void loadOrders()}
-            isLoading={loading}
+            isDisabled
           />
         </Stack>
       </Stack>
@@ -540,9 +632,9 @@ export function OrdersPage() {
             label="Search orders"
             value={search}
             onChange={setSearch}
-            placeholder="Order #, customer, phone, city, or LR #"
+            placeholder="Order #, customer, phone, city, GSTIN, or LR #"
             hasClear
-            width={300}
+            width={320}
           />
           <Stack gap={1}>
             <label htmlFor="order-status-filter" className="text-xs font-medium text-gray-700">
@@ -609,10 +701,20 @@ export function OrdersPage() {
                         )}
                       </Stack>
                       <Text type="supporting" size="sm" color="secondary">
-                        {item.product} · {item.boxes} boxes ({item.pack_size}) · ₹
-                        {Number(item.rate_per_kg).toLocaleString('en-IN')}/kg · Total ₹
-                        {Number(item.total_amount).toLocaleString('en-IN')} · {item.city}
+                        {item.product} · {item.boxes} boxes ({item.totalKg || item.boxes * 15} kg) ·{' '}
+                        {item.rate_per_kg ? `₹${Number(item.rate_per_kg).toLocaleString('en-IN')}/kg · ` : ''}
+                        Total ₹{Number(item.total_amount).toLocaleString('en-IN')} · {item.city}
                       </Text>
+                      {item.itemsSummary && (
+                        <Text type="supporting" size="xsm" color="secondary">
+                          Items: {item.itemsSummary}
+                        </Text>
+                      )}
+                      {item.gstin && (
+                        <Text type="supporting" size="xsm" color="secondary">
+                          GSTIN: {item.gstin}
+                        </Text>
+                      )}
                       <Text type="supporting" size="xsm" color="secondary">
                         {new Date(item.created_at).toLocaleString('en-IN')}
                       </Text>

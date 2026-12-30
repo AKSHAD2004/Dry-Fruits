@@ -4,9 +4,7 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDocs,
-  orderBy,
-  query,
+  onSnapshot,
   updateDoc,
 } from 'firebase/firestore';
 import { Download, MessageCircle, Phone, RefreshCw, Trash2 } from 'lucide-react';
@@ -67,7 +65,7 @@ export function EnquiriesPage() {
     setSortBy(sortParam === 'boxes' ? 'boxes' : 'newest');
   }, [statusParam, periodParam, sortParam]);
 
-  const loadEnquiries = async () => {
+  useEffect(() => {
     if (isDemoSession) {
       setEnquiries(getDemoEnquiries());
       setError(null);
@@ -77,25 +75,29 @@ export function EnquiriesPage() {
     if (!db) return;
     setLoading(true);
     setError(null);
-    try {
-      const snap = await getDocs(
-        query(collection(db, 'enquiries'), orderBy('created_at', 'desc'))
-      );
-      setEnquiries(
-        snap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<EnquiryRow, 'id'>),
-        }))
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load enquiries.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  useEffect(() => {
-    void loadEnquiries();
+    const unsubscribe = onSnapshot(
+      collection(db, 'enquiries'),
+      (snap) => {
+        const list = snap.docs
+          .map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<EnquiryRow, 'id'>),
+          }))
+          .sort((a, b) =>
+            String(b.created_at || '').localeCompare(String(a.created_at || ''))
+          );
+        setEnquiries(list);
+        setError(null);
+        setLoading(false);
+      },
+      (err) => {
+        setError(err.message || 'Failed to load enquiries.');
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
   }, [isDemoSession]);
 
   const filtered = useMemo(() => {
@@ -278,12 +280,11 @@ export function EnquiriesPage() {
             isDisabled={filtered.length === 0}
           />
           <Button
-            label="Refresh"
+            label="Live Sync"
             variant="primary"
             size="sm"
             icon={<RefreshCw size={14} />}
-            onClick={() => void loadEnquiries()}
-            isLoading={loading}
+            isDisabled
           />
         </Stack>
       </Stack>

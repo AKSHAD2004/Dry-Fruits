@@ -97,9 +97,12 @@ service cloud.firestore {
       allow read, update, delete: if isActiveAdmin();
     }
 
-    // Wholesale orders: active admins can read and manage orders
+    // Wholesale orders: signed-in mobile/web buyers can create & read their own orders; active admins manage all
     match /orders/{orderId} {
-      allow read, write: if isActiveAdmin();
+      allow create: if isSignedIn();
+      allow read: if isActiveAdmin()
+        || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isActiveAdmin();
     }
 
     // Private wholesale rates & price history: admins only

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
+import { collection, onSnapshot } from 'firebase/firestore';
 import { ArrowRight, ArrowUpRight, Database, RefreshCw } from 'lucide-react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
@@ -21,6 +21,7 @@ export function DashboardPage() {
   const navigate = useNavigate();
 
   const [enquiries, setEnquiries] = useState<EnquiryRow[]>([]);
+  const [ordersCount, setOrdersCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [missingCollections, setMissingCollections] = useState<string[]>([]);
@@ -28,7 +29,7 @@ export function DashboardPage() {
   const [seedMessage, setSeedMessage] = useState<string | null>(null);
   const autoSeededRef = useRef(false);
 
-  const loadDashboard = async () => {
+  useEffect(() => {
     if (isDemoSession) {
       setEnquiries(getDemoEnquiries());
       setError(null);
@@ -42,72 +43,47 @@ export function DashboardPage() {
     }
     setLoading(true);
     setError(null);
-    try {
-      const snap = await getDocs(
-        query(collection(db, 'enquiries'), orderBy('created_at', 'desc'), limit(200))
-      );
-      const rows = snap.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<EnquiryRow, 'id'>),
-      }));
-      setEnquiries(rows);
-      const missing = await getMissingCollections();
-      setMissingCollections(missing);
-      if (
-        missing.length > 0 &&
-        adminProfile?.role === 'owner' &&
-        !autoSeededRef.current
-      ) {
-        autoSeededRef.current = true;
-        setSeeding(true);
-        try {
-          const result = await seedAllFirestoreCollections({
-            adminEmail: adminProfile.email,
-            adminName: adminProfile.full_name,
-            adminUid: adminProfile.uid,
-          });
-          setMissingCollections([]);
-          if (result.created.length > 0) {
-            setSeedMessage(
-              `Automatically initialized Firestore collections: ${result.created.join(', ')}.`
-            );
-            const refreshedSnap = await getDocs(
-              query(collection(db, 'enquiries'), orderBy('created_at', 'desc'), limit(200))
-            );
-            setEnquiries(
-              refreshedSnap.docs.map((d) => ({
-                id: d.id,
-                ...(d.data() as Omit<EnquiryRow, 'id'>),
-              }))
-            );
-          }
-          if (result.failed.length > 0) {
-            setError(
-              `Some collections could not be seeded: ${result.failed
-                .map((f) => `${f.collection} (${f.error})`)
-                .join('; ')}`
-            );
-          }
-        } finally {
-          setSeeding(false);
-        }
-      }
-    } catch (err) {
-      if (isFirestorePermissionError(err)) {
-        setError(
-          'Missing or insufficient permissions. Deploy firestore.rules or use Demo Admin Login.'
-        );
-      } else {
-        setError(err instanceof Error ? err.message : 'Failed to load enquiries.');
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  useEffect(() => {
-    void loadDashboard();
-  }, [isDemoSession, adminProfile?.role, adminProfile?.uid]);
+    const unsubEnq = onSnapshot(
+      collection(db, 'enquiries'),
+      (snap) => {
+        const rows = snap.docs
+          .map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<EnquiryRow, 'id'>),
+          }))
+          .sort((a, b) =>
+            String(b.created_at || '').localeCompare(String(a.created_at || ''))
+          );
+        setEnquiries(rows);
+        setError(null);
+        setLoading(false);
+      },
+      (err) => {
+        if (isFirestorePermissionError(err)) {
+          setError(
+            'Missing or insufficient permissions. Deploy firestore.rules or sign in as an active admin.'
+          );
+        } else {
+          setError(err.message || 'Failed to load enquiries.');
+        }
+        setLoading(false);
+      }
+    );
+
+    const unsubOrders = onSnapshot(
+      collection(db, 'orders'),
+      (snap) => {
+        setOrdersCount(snap.size);
+      },
+      () => {}
+    );
+
+    return () => {
+      unsubEnq();
+      unsubOrders();
+    };
+  }, [isDemoSession]);
 
   const handleSeedCollections = async () => {
     setSeeding(true);
@@ -132,7 +108,6 @@ export function DashboardPage() {
             .join('; ')}`
         );
       }
-      await loadDashboard();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Failed to initialize Firestore collections.'
@@ -165,12 +140,10 @@ export function DashboardPage() {
         </Stack>
         <Stack direction="horizontal" gap={2}>
           <Button
-            label="Refresh"
+            label="Orders"
             variant="secondary"
             size="sm"
-            icon={<RefreshCw size={14} />}
-            onClick={() => void loadDashboard()}
-            isLoading={loading}
+            onClick={() => navigate('/admin/orders')}
           />
           <Button
             label="All Enquiries"
@@ -321,6 +294,24 @@ export function DashboardPage() {
                   <Badge label={`${quotedCount} quoted`} variant="yellow" />
                 )}
               </Stack>
+            </Stack>
+          </Card>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/admin/orders')}
+          className="w-full max-w-[220px] text-left cursor-pointer rounded-xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+        >
+          <Card padding={5} width="100%">
+            <Stack gap={1}>
+              <Stack direction="horizontal" justify="between" vAlign="center">
+                <Text type="label" size="sm" color="secondary">
+                  Live Orders
+                </Text>
+                <ArrowUpRight size={15} className="text-gray-400" aria-hidden="true" />
+              </Stack>
+              <Heading level={2}>{loading ? '—' : ordersCount}</Heading>
             </Stack>
           </Card>
         </button>
