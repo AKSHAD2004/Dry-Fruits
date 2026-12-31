@@ -113,6 +113,7 @@ export interface ProductRow {
   pack_options: string[];
   grade_notes: string;
   price_per_kg?: number;
+  video_url?: string;
   stock_status: StockStatus;
   is_visible: boolean;
   sort_order: number;

@@ -20,6 +20,7 @@ export interface ProductItem {
   packOptions: string[];
   gradeNotes: string;
   pricePerKg?: number;
+  videoUrl?: string;
 }
 
 export interface HeroSlide {

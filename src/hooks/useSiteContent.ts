@@ -76,6 +76,7 @@ function mapProductDoc(id: string, d: Record<string, unknown>): ProductItem {
       : [],
     gradeNotes: String(d.grade_notes || d.gradeNotes || ''),
     pricePerKg: Number(d.price_per_kg ?? d.pricePerKg ?? 0) || undefined,
+    videoUrl: d.video_url || d.videoUrl ? String(d.video_url || d.videoUrl) : undefined,
   };
 }
 

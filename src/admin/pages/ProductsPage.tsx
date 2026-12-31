@@ -21,7 +21,7 @@ import { Stack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { PRODUCTS, ProductCategory } from '../../data/balajiData';
-import { db, uploadSiteMedia } from '../../lib/firebase';
+import { db, uploadSiteMedia, uploadSiteVideo } from '../../lib/firebase';
 import { ProductRow, StockStatus } from '../../lib/supabase';
 import { useAuth } from '../AuthContext';
 import {
@@ -48,6 +48,7 @@ interface ProductFormState {
   packFr: string;
   imageUrl: string;
   imageAlt: string;
+  videoUrl: string;
   origin: string;
   shelfLife: string;
   moisture: string;
@@ -75,6 +76,7 @@ const EMPTY_FORM: ProductFormState = {
   packFr: 'Carton 15 kg · Gros',
   imageUrl: '/img/green.webp',
   imageAlt: 'Wholesale raisins',
+  videoUrl: '',
   origin: 'Solapur & Sangli, Maharashtra',
   shelfLife: '12 Months (cool, dry storage)',
   moisture: '13% – 15%',
@@ -91,6 +93,7 @@ export function ProductsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -200,6 +203,7 @@ export function ProductsPage() {
       packFr: p.pack_spec?.fr || '',
       imageUrl: p.image_url || '/img/green.webp',
       imageAlt: p.image_alt || p.name?.en || 'Wholesale raisins',
+      videoUrl: p.video_url || '',
       origin: p.origin || '',
       shelfLife: p.shelf_life || '',
       moisture: p.moisture || '',
@@ -235,6 +239,28 @@ export function ProductsPage() {
     }
   };
 
+  const handleVideoUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (isDemoSession) {
+      const localUrl = URL.createObjectURL(file);
+      setForm((f) => ({ ...f, videoUrl: localUrl }));
+      setSuccess('Preview video loaded in demo session.');
+      return;
+    }
+    setUploadingVideo(true);
+    setError(null);
+    try {
+      const url = await uploadSiteVideo(file, 'products');
+      setForm((f) => ({ ...f, videoUrl: url }));
+      setSuccess('Video uploaded to Firebase Storage.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Video upload failed.');
+    } finally {
+      setUploadingVideo(false);
+    }
+  };
+
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.nameEn.trim()) {
@@ -257,6 +283,7 @@ export function ProductsPage() {
       pack_spec: { en: form.packEn.trim(), hi: form.packHi.trim() || form.packEn.trim(), fr: form.packFr.trim() || form.packEn.trim() },
       image_url: form.imageUrl.trim(),
       image_alt: form.imageAlt.trim() || form.nameEn.trim(),
+      video_url: form.videoUrl.trim(),
       origin: form.origin.trim(),
       shelf_life: form.shelfLife.trim(),
       moisture: form.moisture.trim(),
@@ -481,6 +508,26 @@ export function ProductsPage() {
                   <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleImageUpload} disabled={uploading} />
                 </label>
               </Stack>
+              <Stack direction="horizontal" gap={3} wrap="wrap" vAlign="end">
+                <TextInput
+                  label="Product Video URL (optional)"
+                  value={form.videoUrl}
+                  onChange={(v) => setForm({ ...form, videoUrl: v })}
+                  placeholder="https://... or upload MP4/WebM"
+                  width={360}
+                />
+                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-gray-300 bg-white text-xs font-medium cursor-pointer">
+                  <Upload size={14} />
+                  <span>{uploadingVideo ? 'Uploading...' : 'Upload Video'}</span>
+                  <input
+                    type="file"
+                    accept="video/mp4,video/webm,video/quicktime"
+                    className="hidden"
+                    onChange={(e) => void handleVideoUpload(e)}
+                    disabled={uploadingVideo}
+                  />
+                </label>
+              </Stack>
               <Stack direction="horizontal" gap={3} wrap="wrap">
                 <TextInput label="Price (₹/kg)" value={form.pricePerKg} onChange={(v) => setForm({ ...form, pricePerKg: v })} width={140} />
                 <TextInput label="Origin" value={form.origin} onChange={(v) => setForm({ ...form, origin: v })} width={240} />
@@ -520,6 +567,7 @@ export function ProductsPage() {
                         <Badge label={`₹${p.price_per_kg}/kg`} variant="blue" />
                       ) : null}
                       <Badge label={p.badge.en} variant="gray" />
+                      {p.video_url ? <Badge label="Video" variant="purple" /> : null}
                       <Badge
                         label={p.stock_status === 'in_stock' ? 'In Stock' : p.stock_status === 'low_stock' ? 'Low Stock' : 'Out of Stock'}
                         variant={p.stock_status === 'in_stock' ? 'green' : p.stock_status === 'low_stock' ? 'yellow' : 'red'}

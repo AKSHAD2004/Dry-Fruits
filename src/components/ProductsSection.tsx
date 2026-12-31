@@ -118,15 +118,22 @@ export function ProductsSection({
                       >
                         {product.name[lang]}
                       </button>
-                      <span
-                        className={`px-3 py-1 rounded-full font-label text-xs font-medium whitespace-nowrap shrink-0 ${
-                          product.isHighlightedBadge
-                            ? 'bg-light-secondary-container text-light-on-secondary-container'
-                            : 'bg-light-surface-container text-light-primary'
-                        }`}
-                      >
-                        {product.badge[lang]}
-                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {product.videoUrl && (
+                          <span className="px-2.5 py-1 rounded-full bg-light-primary/10 text-light-primary font-label text-[11px] font-semibold whitespace-nowrap">
+                            Video
+                          </span>
+                        )}
+                        <span
+                          className={`px-3 py-1 rounded-full font-label text-xs font-medium whitespace-nowrap shrink-0 ${
+                            product.isHighlightedBadge
+                              ? 'bg-light-secondary-container text-light-on-secondary-container'
+                              : 'bg-light-surface-container text-light-primary'
+                          }`}
+                        >
+                          {product.badge[lang]}
+                        </span>
+                      </div>
                     </header>
                     <p className="font-body text-sm leading-[22px] text-light-on-surface-variant text-pretty">
                       {product.description[lang]}

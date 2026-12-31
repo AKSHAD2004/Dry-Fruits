@@ -136,4 +136,25 @@ export async function uploadSiteMedia(
   return getDownloadURL(fileRef);
 }
 
+export async function uploadSiteVideo(
+  file: File,
+  folder: 'products' | 'gallery' | 'site'
+): Promise<string> {
+  if (!storage) {
+    throw new Error('Firebase Storage is not configured.');
+  }
+  const allowed = ['video/mp4', 'video/webm', 'video/quicktime'];
+  if (!allowed.includes(file.type)) {
+    throw new Error('Only MP4, WebM, and MOV videos are allowed.');
+  }
+  if (file.size > 25 * 1024 * 1024) {
+    throw new Error('Video must be smaller than 25 MB.');
+  }
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'mp4';
+  const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const fileRef = ref(storage, `site-media/${folder}/${safeName}`);
+  await uploadBytes(fileRef, file, { contentType: file.type });
+  return getDownloadURL(fileRef);
+}
+
 export { app, auth, db, storage };

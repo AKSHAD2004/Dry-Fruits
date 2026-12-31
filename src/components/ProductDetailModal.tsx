@@ -41,12 +41,23 @@ export function ProductDetailModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="md:col-span-5 bg-light-surface-container relative aspect-[4/3] md:aspect-auto">
-          <ResilientImage
-            src={product.imageUrl}
-            alt={product.imageAlt}
-            fallbackSrc={productArt(product.id)}
-            className="w-full h-full object-cover"
-          />
+          {product.videoUrl ? (
+            <video
+              src={product.videoUrl}
+              poster={product.imageUrl || productArt(product.id)}
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <ResilientImage
+              src={product.imageUrl}
+              alt={product.imageAlt}
+              fallbackSrc={productArt(product.id)}
+              className="w-full h-full object-cover"
+            />
+          )}
         </div>
         <div className="md:col-span-7 p-6 flex flex-col justify-between gap-5">
           <div className="flex flex-col gap-3">
