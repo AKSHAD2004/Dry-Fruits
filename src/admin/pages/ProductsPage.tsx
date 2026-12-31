@@ -10,7 +10,7 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, RefreshCw, Trash2, Upload, Video } from 'lucide-react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -21,6 +21,7 @@ import { Stack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { PRODUCTS, ProductCategory } from '../../data/balajiData';
+import { productArt } from '../../components/ResilientImage';
 import { db, uploadSiteMedia, uploadSiteVideo } from '../../lib/firebase';
 import { ProductRow, StockStatus } from '../../lib/supabase';
 import { useAuth } from '../AuthContext';
@@ -293,7 +294,7 @@ export function ProductsPage() {
         : false,
       description: { en: form.descEn.trim(), hi: form.descHi.trim() || form.descEn.trim(), fr: form.descFr.trim() || form.descEn.trim() },
       pack_spec: { en: form.packEn.trim(), hi: form.packHi.trim() || form.packEn.trim(), fr: form.packFr.trim() || form.packEn.trim() },
-      image_url: form.imageUrl.trim(),
+      image_url: form.imageUrl.trim() || productArt(docId),
       image_alt: form.imageAlt.trim() || form.nameEn.trim(),
       video_url: form.videoUrl.trim(),
       origin: form.origin.trim(),
@@ -539,7 +540,35 @@ export function ProductsPage() {
                     disabled={uploadingVideo}
                   />
                 </label>
+                {form.videoUrl && (
+                  <Button
+                    label="Clear Video"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setForm({ ...form, videoUrl: '' })}
+                  />
+                )}
               </Stack>
+              {form.videoUrl && (
+                <Stack gap={1}>
+                  <Text size="sm" color="secondary">Video Preview</Text>
+                  {/\.gif(\?|#|$)/i.test(form.videoUrl) ? (
+                    <img
+                      src={form.videoUrl}
+                      alt="Product video preview"
+                      className="w-48 h-28 rounded-lg object-cover border border-gray-200"
+                    />
+                  ) : (
+                    <video
+                      src={form.videoUrl}
+                      controls
+                      muted
+                      playsInline
+                      className="w-48 h-28 rounded-lg object-cover border border-gray-200 bg-black"
+                    />
+                  )}
+                </Stack>
+              )}
               <Stack direction="horizontal" gap={3} wrap="wrap">
                 <TextInput label="Price (₹/kg)" value={form.pricePerKg} onChange={(v) => setForm({ ...form, pricePerKg: v })} width={140} />
                 <TextInput label="Origin" value={form.origin} onChange={(v) => setForm({ ...form, origin: v })} width={240} />
@@ -571,7 +600,14 @@ export function ProductsPage() {
             <Card key={p.id} padding={4}>
               <Stack direction="horizontal" justify="between" vAlign="center" wrap="wrap" gap={3}>
                 <Stack direction="horizontal" gap={3} vAlign="center">
-                  <img src={p.image_url} alt={p.image_alt} className="w-14 h-14 rounded-lg object-cover border border-gray-200" />
+                  <img
+                    src={p.image_url || productArt(p.id)}
+                    alt={p.image_alt || p.name?.en}
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = productArt(p.id);
+                    }}
+                    className="w-14 h-14 rounded-lg object-cover border border-gray-200"
+                  />
                   <Stack gap={1}>
                     <Stack direction="horizontal" gap={2} vAlign="center" wrap="wrap">
                       <Text weight="semibold">{p.name.en}</Text>
@@ -615,6 +651,14 @@ export function ProductsPage() {
                     icon={p.is_visible ? <EyeOff size={14} /> : <Eye size={14} />}
                     isDisabled={busyId === p.id}
                     onClick={() => void toggleVisibility(p)}
+                  />
+                  <Button
+                    label={p.video_url ? 'Edit Video' : 'Add Video'}
+                    size="sm"
+                    variant="secondary"
+                    icon={<Video size={14} />}
+                    isDisabled={busyId === p.id}
+                    onClick={() => openEdit(p)}
                   />
                   <Button
                     label="Edit"
