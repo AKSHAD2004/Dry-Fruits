@@ -169,8 +169,16 @@ export async function uploadSiteVideo(
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (/404|not-found|bucket|retry-limit|unauthorized/i.test(msg)) {
+      if (file.size <= 700 * 1024) {
+        return await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('Failed to read video file.'));
+          reader.readAsDataURL(file);
+        });
+      }
       throw new Error(
-        'Firebase Storage is not enabled or accessible yet. Enable Storage in Firebase Console → Storage → Get Started, or paste a Video URL (MP4, GIF, or YouTube) directly.'
+        'Firebase Storage is not enabled yet (max 700 KB without Storage). Enable Storage in Firebase Console → Storage → Get Started, or paste a Video URL.'
       );
     }
     throw err;

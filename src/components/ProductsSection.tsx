@@ -103,7 +103,7 @@ export function ProductsSection({
                     aria-label={`View details for ${product.name[lang]}`}
                   >
                     {product.videoUrl && !/youtube\.com|youtu\.be/i.test(product.videoUrl) ? (
-                      /\.gif(\?|#|$)/i.test(product.videoUrl) ? (
+                      /\.gif(\?|#|$)/i.test(product.videoUrl) || product.videoUrl.startsWith('data:image/gif') ? (
                         <img
                           src={product.videoUrl}
                           alt={product.imageAlt}

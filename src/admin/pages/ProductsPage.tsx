@@ -608,6 +608,24 @@ export function ProductsPage() {
                     }}
                     className="w-14 h-14 rounded-lg object-cover border border-gray-200"
                   />
+                  {p.video_url && (
+                    /\.gif(\?|#|$)/i.test(p.video_url) || p.video_url.startsWith('data:image/gif') ? (
+                      <img
+                        src={p.video_url}
+                        alt={`${p.name?.en || 'Product'} video`}
+                        className="w-14 h-14 rounded-lg object-cover border border-purple-200"
+                      />
+                    ) : (
+                      <video
+                        src={p.video_url}
+                        muted
+                        loop
+                        autoPlay
+                        playsInline
+                        className="w-14 h-14 rounded-lg object-cover border border-purple-200 bg-black"
+                      />
+                    )
+                  )}
                   <Stack gap={1}>
                     <Stack direction="horizontal" gap={2} vAlign="center" wrap="wrap">
                       <Text weight="semibold">{p.name.en}</Text>

@@ -11,7 +11,7 @@ interface ProductDetailModalProps {
 }
 
 function isGifMedia(url: string): boolean {
-  return /\.gif(\?|#|$)/i.test(url.trim());
+  return /\.gif(\?|#|$)/i.test(url.trim()) || url.trim().startsWith('data:image/gif');
 }
 
 function getYouTubeEmbedUrl(url: string): string | null {
