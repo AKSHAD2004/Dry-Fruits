@@ -10,6 +10,27 @@ interface ProductDetailModalProps {
   onInquire: (subject: string) => void;
 }
 
+function isGifMedia(url: string): boolean {
+  return /\.gif(\?|#|$)/i.test(url.trim());
+}
+
+function getYouTubeEmbedUrl(url: string): string | null {
+  try {
+    const u = new URL(url.trim());
+    if (u.hostname.includes('youtu.be')) {
+      const id = u.pathname.replace(/^\//, '').split('/')[0];
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    if (u.hostname.includes('youtube.com')) {
+      const id = u.searchParams.get('v') || u.pathname.split('/shorts/')[1]?.split('/')[0];
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function ProductDetailModal({
   product,
   lang,
@@ -42,14 +63,42 @@ export function ProductDetailModal({
       >
         <div className="md:col-span-5 bg-light-surface-container relative aspect-[4/3] md:aspect-auto">
           {product.videoUrl ? (
-            <video
-              src={product.videoUrl}
-              poster={product.imageUrl || productArt(product.id)}
-              controls
-              playsInline
-              preload="metadata"
-              className="w-full h-full object-cover"
-            />
+            (() => {
+              const ytUrl = getYouTubeEmbedUrl(product.videoUrl);
+              if (ytUrl) {
+                return (
+                  <iframe
+                    src={ytUrl}
+                    title={`${product.name[lang]} video`}
+                    className="w-full h-full min-h-[240px]"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                );
+              }
+              if (isGifMedia(product.videoUrl)) {
+                return (
+                  <img
+                    src={product.videoUrl}
+                    alt={`${product.name[lang]} preview`}
+                    className="w-full h-full object-cover"
+                  />
+                );
+              }
+              return (
+                <video
+                  src={product.videoUrl}
+                  poster={product.imageUrl || productArt(product.id)}
+                  controls
+                  playsInline
+                  autoPlay
+                  muted
+                  loop
+                  preload="metadata"
+                  className="w-full h-full object-cover"
+                />
+              );
+            })()
           ) : (
             <ResilientImage
               src={product.imageUrl}

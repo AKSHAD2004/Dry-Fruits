@@ -143,9 +143,9 @@ export async function uploadSiteVideo(
   if (!storage) {
     throw new Error('Firebase Storage is not configured.');
   }
-  const allowed = ['video/mp4', 'video/webm', 'video/quicktime'];
+  const allowed = ['video/mp4', 'video/webm', 'video/quicktime', 'image/gif'];
   if (!allowed.includes(file.type)) {
-    throw new Error('Only MP4, WebM, and MOV videos are allowed.');
+    throw new Error('Only MP4, WebM, MOV videos or GIF animations are allowed.');
   }
   if (file.size > 25 * 1024 * 1024) {
     throw new Error('Video must be smaller than 25 MB.');

@@ -104,6 +104,7 @@ export async function seedAllFirestoreCollections(options: {
         pack_options: p.packOptions,
         grade_notes: p.gradeNotes,
         price_per_kg: p.pricePerKg || 0,
+        video_url: p.videoUrl || '',
         stock_status: 'in_stock',
         is_visible: true,
         sort_order: idx,

@@ -166,6 +166,7 @@ export function ProductsPage() {
           pack_options: p.packOptions,
           grade_notes: p.gradeNotes,
           price_per_kg: p.pricePerKg || 0,
+          video_url: p.videoUrl || '',
           stock_status: 'in_stock',
           is_visible: true,
           sort_order: idx,
@@ -253,7 +254,18 @@ export function ProductsPage() {
     try {
       const url = await uploadSiteVideo(file, 'products');
       setForm((f) => ({ ...f, videoUrl: url }));
-      setSuccess('Video uploaded to Firebase Storage.');
+      if (editingId && db) {
+        await updateDoc(doc(db, 'products', editingId), {
+          video_url: url,
+          updated_at: new Date().toISOString(),
+        });
+        setProducts((prev) =>
+          prev.map((item) => (item.id === editingId ? { ...item, video_url: url } : item))
+        );
+        setSuccess('Video uploaded and saved to Firestore.');
+      } else {
+        setSuccess('Video uploaded to Firebase Storage. Click "Save Product" to publish.');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Video upload failed.');
     } finally {
@@ -510,10 +522,10 @@ export function ProductsPage() {
               </Stack>
               <Stack direction="horizontal" gap={3} wrap="wrap" vAlign="end">
                 <TextInput
-                  label="Product Video URL (optional)"
+                  label="Product Video URL (MP4, WebM, GIF, or YouTube)"
                   value={form.videoUrl}
                   onChange={(v) => setForm({ ...form, videoUrl: v })}
-                  placeholder="https://... or upload MP4/WebM"
+                  placeholder="https://... or upload MP4/WebM/GIF"
                   width={360}
                 />
                 <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-gray-300 bg-white text-xs font-medium cursor-pointer">
@@ -521,7 +533,7 @@ export function ProductsPage() {
                   <span>{uploadingVideo ? 'Uploading...' : 'Upload Video'}</span>
                   <input
                     type="file"
-                    accept="video/mp4,video/webm,video/quicktime"
+                    accept="video/mp4,video/webm,video/quicktime,image/gif"
                     className="hidden"
                     onChange={(e) => void handleVideoUpload(e)}
                     disabled={uploadingVideo}
