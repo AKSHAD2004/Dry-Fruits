@@ -97,6 +97,8 @@ export function ProductsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<ProductFormState>(EMPTY_FORM);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const loadProducts = async () => {
     if (isDemoSession) {
@@ -179,33 +181,36 @@ export function ProductsPage() {
 
   const openEdit = (p: ProductRow) => {
     setEditingId(p.id);
+    setConfirmDeleteId(null);
+    setError(null);
     setForm({
       id: p.id,
-      category: p.category,
-      nameEn: p.name.en,
-      nameHi: p.name.hi,
-      nameFr: p.name.fr,
-      badgeEn: p.badge.en,
-      badgeHi: p.badge.hi,
-      badgeFr: p.badge.fr,
-      descEn: p.description.en,
-      descHi: p.description.hi,
-      descFr: p.description.fr,
-      packEn: p.pack_spec.en,
-      packHi: p.pack_spec.hi,
-      packFr: p.pack_spec.fr,
-      imageUrl: p.image_url,
-      imageAlt: p.image_alt,
-      origin: p.origin,
-      shelfLife: p.shelf_life,
-      moisture: p.moisture,
-      packOptionsText: p.pack_options.join(', '),
-      gradeNotes: p.grade_notes,
+      category: p.category || 'green-golden',
+      nameEn: p.name?.en || '',
+      nameHi: p.name?.hi || '',
+      nameFr: p.name?.fr || '',
+      badgeEn: p.badge?.en || '',
+      badgeHi: p.badge?.hi || '',
+      badgeFr: p.badge?.fr || '',
+      descEn: p.description?.en || '',
+      descHi: p.description?.hi || '',
+      descFr: p.description?.fr || '',
+      packEn: p.pack_spec?.en || '',
+      packHi: p.pack_spec?.hi || '',
+      packFr: p.pack_spec?.fr || '',
+      imageUrl: p.image_url || '/img/green.webp',
+      imageAlt: p.image_alt || p.name?.en || 'Wholesale raisins',
+      origin: p.origin || '',
+      shelfLife: p.shelf_life || '',
+      moisture: p.moisture || '',
+      packOptionsText: Array.isArray(p.pack_options) ? p.pack_options.join(', ') : '',
+      gradeNotes: p.grade_notes || '',
       pricePerKg: String(p.price_per_kg ?? ''),
       stockStatus: p.stock_status || 'in_stock',
-      isVisible: p.is_visible,
+      isVisible: p.is_visible !== false,
     });
     setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -298,22 +303,29 @@ export function ProductsPage() {
   };
 
   const toggleVisibility = async (p: ProductRow) => {
+    const nextVisible = !p.is_visible;
     if (isDemoSession) {
       const updated = products.map((item) =>
-        item.id === p.id ? { ...item, is_visible: !item.is_visible } : item
+        item.id === p.id ? { ...item, is_visible: nextVisible } : item
       );
       setProducts(updated);
       setDemoProducts(updated);
+      setSuccess(`${p.name?.en || 'Product'} is now ${nextVisible ? 'visible' : 'hidden'}.`);
       return;
     }
     if (!db) return;
+    setBusyId(p.id);
+    setError(null);
     try {
-      await updateDoc(doc(db, 'products', p.id), { is_visible: !p.is_visible });
+      await updateDoc(doc(db, 'products', p.id), { is_visible: nextVisible });
       setProducts((prev) =>
-        prev.map((item) => (item.id === p.id ? { ...item, is_visible: !item.is_visible } : item))
+        prev.map((item) => (item.id === p.id ? { ...item, is_visible: nextVisible } : item))
       );
+      setSuccess(`${p.name?.en || 'Product'} is now ${nextVisible ? 'visible' : 'hidden'}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update visibility.');
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -328,34 +340,49 @@ export function ProductsPage() {
     if (isDemoSession) {
       setProducts(reindexed);
       setDemoProducts(reindexed);
+      setSuccess('Product order updated.');
       return;
     }
     if (!db) return;
 
-    const batch = writeBatch(db);
-    reindexed.forEach((item, i) => {
-      batch.update(doc(db!, 'products', item.id), { sort_order: i });
-    });
-    await batch.commit();
-    setProducts(reindexed);
+    setBusyId(moved.id);
+    setError(null);
+    try {
+      const batch = writeBatch(db);
+      reindexed.forEach((item, i) => {
+        batch.update(doc(db!, 'products', item.id), { sort_order: i });
+      });
+      await batch.commit();
+      setProducts(reindexed);
+      setSuccess('Product order updated.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to reorder product.');
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const handleDelete = async (p: ProductRow) => {
-    if (!window.confirm(`Delete product "${p.name.en}"?`)) return;
     if (isDemoSession) {
       const updated = products.filter((item) => item.id !== p.id);
       setProducts(updated);
       setDemoProducts(updated);
-      setSuccess(`Deleted ${p.name.en}.`);
+      setConfirmDeleteId(null);
+      setSuccess(`Deleted ${p.name?.en || 'product'}.`);
       return;
     }
     if (!db) return;
+    setBusyId(p.id);
+    setError(null);
     try {
       await deleteDoc(doc(db, 'products', p.id));
       setProducts((prev) => prev.filter((item) => item.id !== p.id));
-      setSuccess(`Deleted ${p.name.en}.`);
+      setConfirmDeleteId(null);
+      setSuccess(`Deleted ${p.name?.en || 'product'}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete product.');
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -503,11 +530,67 @@ export function ProductsPage() {
                   </Stack>
                 </Stack>
                 <Stack direction="horizontal" gap={1.5} wrap="wrap">
-                  <Button label="Up" isIconOnly icon={<ArrowUp size={14} />} size="sm" variant="ghost" isDisabled={idx === 0} onClick={() => void moveProduct(idx, -1)} />
-                  <Button label="Down" isIconOnly icon={<ArrowDown size={14} />} size="sm" variant="ghost" isDisabled={idx === products.length - 1} onClick={() => void moveProduct(idx, 1)} />
-                  <Button label={p.is_visible ? 'Hide' : 'Show'} size="sm" variant="secondary" icon={p.is_visible ? <EyeOff size={14} /> : <Eye size={14} />} onClick={() => void toggleVisibility(p)} />
-                  <Button label="Edit" size="sm" variant="secondary" onClick={() => openEdit(p)} />
-                  <Button label="Delete" size="sm" variant="destructive" icon={<Trash2 size={14} />} onClick={() => void handleDelete(p)} />
+                  <Button
+                    label="Move up"
+                    isIconOnly
+                    icon={<ArrowUp size={14} />}
+                    size="sm"
+                    variant="ghost"
+                    isDisabled={idx === 0 || busyId === p.id}
+                    onClick={() => void moveProduct(idx, -1)}
+                  />
+                  <Button
+                    label="Move down"
+                    isIconOnly
+                    icon={<ArrowDown size={14} />}
+                    size="sm"
+                    variant="ghost"
+                    isDisabled={idx === products.length - 1 || busyId === p.id}
+                    onClick={() => void moveProduct(idx, 1)}
+                  />
+                  <Button
+                    label={p.is_visible ? 'Hide' : 'Show'}
+                    size="sm"
+                    variant="secondary"
+                    icon={p.is_visible ? <EyeOff size={14} /> : <Eye size={14} />}
+                    isDisabled={busyId === p.id}
+                    onClick={() => void toggleVisibility(p)}
+                  />
+                  <Button
+                    label="Edit"
+                    size="sm"
+                    variant="secondary"
+                    isDisabled={busyId === p.id}
+                    onClick={() => openEdit(p)}
+                  />
+                  {confirmDeleteId === p.id ? (
+                    <>
+                      <Button
+                        label="Confirm Delete"
+                        size="sm"
+                        variant="destructive"
+                        icon={<Trash2 size={14} />}
+                        isLoading={busyId === p.id}
+                        onClick={() => void handleDelete(p)}
+                      />
+                      <Button
+                        label="Cancel"
+                        size="sm"
+                        variant="ghost"
+                        isDisabled={busyId === p.id}
+                        onClick={() => setConfirmDeleteId(null)}
+                      />
+                    </>
+                  ) : (
+                    <Button
+                      label="Delete"
+                      size="sm"
+                      variant="destructive"
+                      icon={<Trash2 size={14} />}
+                      isDisabled={busyId === p.id}
+                      onClick={() => setConfirmDeleteId(p.id)}
+                    />
+                  )}
                 </Stack>
               </Stack>
             </Card>
