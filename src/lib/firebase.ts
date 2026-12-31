@@ -132,8 +132,18 @@ export async function uploadSiteMedia(
   const ext = file.name.split('.').pop()?.toLowerCase() || 'webp';
   const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const fileRef = ref(storage, `site-media/${folder}/${safeName}`);
-  await uploadBytes(fileRef, file, { contentType: file.type });
-  return getDownloadURL(fileRef);
+  try {
+    await uploadBytes(fileRef, file, { contentType: file.type });
+    return await getDownloadURL(fileRef);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/404|not-found|bucket|retry-limit|unauthorized/i.test(msg)) {
+      throw new Error(
+        'Firebase Storage is not enabled or accessible yet. Enable Storage in Firebase Console → Storage → Get Started, or paste an Image URL directly.'
+      );
+    }
+    throw err;
+  }
 }
 
 export async function uploadSiteVideo(
@@ -153,8 +163,18 @@ export async function uploadSiteVideo(
   const ext = file.name.split('.').pop()?.toLowerCase() || 'mp4';
   const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const fileRef = ref(storage, `site-media/${folder}/${safeName}`);
-  await uploadBytes(fileRef, file, { contentType: file.type });
-  return getDownloadURL(fileRef);
+  try {
+    await uploadBytes(fileRef, file, { contentType: file.type });
+    return await getDownloadURL(fileRef);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/404|not-found|bucket|retry-limit|unauthorized/i.test(msg)) {
+      throw new Error(
+        'Firebase Storage is not enabled or accessible yet. Enable Storage in Firebase Console → Storage → Get Started, or paste a Video URL (MP4, GIF, or YouTube) directly.'
+      );
+    }
+    throw err;
+  }
 }
 
 export { app, auth, db, storage };

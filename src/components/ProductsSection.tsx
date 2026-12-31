@@ -102,12 +102,33 @@ export function ProductsSection({
                     className="block w-full aspect-[4/3] overflow-hidden bg-light-surface-container text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-light-primary"
                     aria-label={`View details for ${product.name[lang]}`}
                   >
-                    <ResilientImage
-                      src={product.imageUrl}
-                      alt={product.imageAlt}
-                      fallbackSrc={productArt(product.id)}
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                    />
+                    {product.videoUrl && !/youtube\.com|youtu\.be/i.test(product.videoUrl) ? (
+                      /\.gif(\?|#|$)/i.test(product.videoUrl) ? (
+                        <img
+                          src={product.videoUrl}
+                          alt={product.imageAlt}
+                          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        />
+                      ) : (
+                        <video
+                          src={product.videoUrl}
+                          poster={product.imageUrl || productArt(product.id)}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        />
+                      )
+                    ) : (
+                      <ResilientImage
+                        src={product.imageUrl}
+                        alt={product.imageAlt}
+                        fallbackSrc={productArt(product.id)}
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                    )}
                   </button>
                   <div className="p-6 flex flex-col gap-2">
                     <header className="flex items-center justify-between gap-2">
